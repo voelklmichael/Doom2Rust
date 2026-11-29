@@ -21,7 +21,6 @@ use crate::doomdef::SCREENWIDTH;
 use crate::game_state::GameState;
 use crate::m_cheat::cht_check_cheat;
 use crate::m_cheat::CheatSeq;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -534,8 +533,8 @@ pub fn restore_scale_and_loc(
     }
     am_map.m_x2 = am_map.m_x + am_map.m_w;
     am_map.m_y2 = am_map.m_y + am_map.m_h;
-    am_map.scale_mtof = fixed_div(Fixed::from_int(am_map.f_w), am_map.m_w);
-    am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
+    am_map.scale_mtof = Fixed::from_int(am_map.f_w) / am_map.m_w;
+    am_map.scale_ftom = FRACUNIT / am_map.scale_mtof;
 }
 pub fn add_mark(am_map: &mut AmMapState) {
     am_map.markpoints[am_map.markpointnum].x = am_map.m_x + am_map.m_w / 2;
@@ -564,10 +563,10 @@ pub fn find_min_max_boundaries(am_map: &mut AmMapState, p_setup: &PSetupState) {
     am_map.max_h = am_map.max_y - am_map.min_y;
     am_map.min_w = 2 * 16 * FRACUNIT;
     am_map.min_h = 2 * 16 * FRACUNIT;
-    let a: Fixed = fixed_div(Fixed::from_int(am_map.f_w), am_map.max_w);
-    let b: Fixed = fixed_div(Fixed::from_int(am_map.f_h), am_map.max_h);
+    let a: Fixed = Fixed::from_int(am_map.f_w) / am_map.max_w;
+    let b: Fixed = Fixed::from_int(am_map.f_h) / am_map.max_h;
     am_map.min_scale_mtof = if a < b { a } else { b };
-    am_map.max_scale_mtof = fixed_div(Fixed::from_int(am_map.f_h), 2 * 16 * FRACUNIT);
+    am_map.max_scale_mtof = Fixed::from_int(am_map.f_h) / (2 * 16 * FRACUNIT);
 }
 pub fn change_window_loc(am_map: &mut AmMapState) {
     if am_map.m_paninc.x != Fixed::ZERO || am_map.m_paninc.y != Fixed::ZERO {
@@ -658,14 +657,12 @@ pub fn level_init(am_map: &mut AmMapState, p_setup: &PSetupState) {
     am_map.f_h = FINIT_HEIGHT;
     clear_marks(am_map);
     find_min_max_boundaries(am_map, p_setup);
-    am_map.scale_mtof = fixed_div(
-        am_map.min_scale_mtof,
-        Fixed((0.7f64 * f64::from(FRACUNIT.to_bits())) as i32),
-    );
+    am_map.scale_mtof =
+        am_map.min_scale_mtof / Fixed((0.7f64 * f64::from(FRACUNIT.to_bits())) as i32);
     if am_map.scale_mtof > am_map.max_scale_mtof {
         am_map.scale_mtof = am_map.min_scale_mtof;
     }
-    am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
+    am_map.scale_ftom = FRACUNIT / am_map.scale_mtof;
 }
 pub fn am_stop(state: &mut GameState) {
     const ST_NOTIFY: Event = Event {
@@ -699,12 +696,12 @@ pub fn am_start(state: &mut GameState) {
 }
 pub fn min_out_window_scale(am_map: &mut AmMapState) {
     am_map.scale_mtof = am_map.min_scale_mtof;
-    am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
+    am_map.scale_ftom = FRACUNIT / am_map.scale_mtof;
     activate_new_scale(am_map);
 }
 pub fn max_out_window_scale(am_map: &mut AmMapState) {
     am_map.scale_mtof = am_map.max_scale_mtof;
-    am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
+    am_map.scale_ftom = FRACUNIT / am_map.scale_mtof;
     activate_new_scale(am_map);
 }
 /// An automap key: pan, zoom, follow, grid, marks, big view, or close the map. Returns whether the
@@ -838,7 +835,7 @@ pub fn am_responder(state: &mut GameState, ev: &Event) -> bool {
 }
 pub fn change_window_scale(am_map: &mut AmMapState) {
     am_map.scale_mtof *= am_map.mtof_zoommul;
-    am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
+    am_map.scale_ftom = FRACUNIT / am_map.scale_mtof;
     if am_map.scale_mtof < am_map.min_scale_mtof {
         min_out_window_scale(am_map);
     } else if am_map.scale_mtof > am_map.max_scale_mtof {

@@ -2,7 +2,6 @@ use crate::doomdef::SCREENWIDTH;
 use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::r_draw::RDrawState;
 use crate::r_main::RMainState;
@@ -140,8 +139,8 @@ pub fn clear_planes(r_draw: &RDrawState, r_main: &RMainState, r_plane: &mut RPla
     r_plane.lastopening = 0;
     r_plane.cachedheight = [Fixed::ZERO; 200];
     let angle = r_main.viewangle - ANG90;
-    r_plane.basexscale = fixed_div(angle.cos(), r_main.centerxfrac);
-    r_plane.baseyscale = -fixed_div(angle.sin(), r_main.centerxfrac);
+    r_plane.basexscale = angle.cos() / r_main.centerxfrac;
+    r_plane.baseyscale = -(angle.sin() / r_main.centerxfrac);
 }
 pub fn find_plane(
     r_plane: &mut RPlaneState,

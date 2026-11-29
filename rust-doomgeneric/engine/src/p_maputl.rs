@@ -2,7 +2,6 @@ use crate::game_state::GameState;
 use crate::index::ToIndex;
 use crate::m_bbox::BBox;
 use crate::m_bbox::BoxIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -313,7 +312,7 @@ pub fn intercept_vector(v2: &DivLine, v1: &DivLine) -> Fixed {
         return Fixed::ZERO;
     }
     let num = ((v1.x - v2.x) >> 8) * v1.dy + ((v2.y - v1.y) >> 8) * v1.dx;
-    fixed_div(num, den)
+    num / den
 }
 pub fn line_opening(p_maputl: &mut PMaputlState, p_setup: &mut PSetupState, linedef: LineId) {
     let linedefv = p_setup.line(linedef);
@@ -751,12 +750,12 @@ pub fn path_traverse<F: FnMut(&mut GameState, Intercept) -> bool>(
         Ordering::Greater => (
             1,
             (FRACUNIT - (x1 >> MAPBTOFRAC & (FRACUNIT - Fixed(1)).to_bits())),
-            fixed_div(y2 - y1, (x2 - x1).abs()),
+            (y2 - y1) / (x2 - x1).abs(),
         ),
         Ordering::Less => (
             -1,
             (x1 >> MAPBTOFRAC & (FRACUNIT - Fixed(1)).to_bits()),
-            fixed_div(y2 - y1, (x2 - x1).abs()),
+            (y2 - y1) / (x2 - x1).abs(),
         ),
         Ordering::Equal => (0, FRACUNIT, (256 * FRACUNIT)),
     };
@@ -765,12 +764,12 @@ pub fn path_traverse<F: FnMut(&mut GameState, Intercept) -> bool>(
         Ordering::Greater => (
             1,
             (FRACUNIT - (y1 >> MAPBTOFRAC & (FRACUNIT - Fixed(1)).to_bits())),
-            fixed_div(x2 - x1, (y2 - y1).abs()),
+            (x2 - x1) / (y2 - y1).abs(),
         ),
         Ordering::Less => (
             -1,
             (y1 >> MAPBTOFRAC & (FRACUNIT - Fixed(1)).to_bits()),
-            fixed_div(x2 - x1, (y2 - y1).abs()),
+            (x2 - x1) / (y2 - y1).abs(),
         ),
         Ordering::Equal => (0, FRACUNIT, (256 * FRACUNIT)),
     };

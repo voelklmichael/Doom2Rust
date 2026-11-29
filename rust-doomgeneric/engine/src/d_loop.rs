@@ -134,7 +134,7 @@ fn get_adjusted_time(
 ) -> i32 {
     let mut time_ms: i32 = get_time_ms(i_timer, &mut *platform);
     if d_loop.new_sync {
-        time_ms += OFFSETMS / FRACUNIT;
+        time_ms += OFFSETMS.quotient(FRACUNIT);
     }
     time_ms * TICRATE / 1000
 }

@@ -14,7 +14,6 @@ use crate::m_bbox::add_to_box;
 use crate::m_bbox::clear_box;
 use crate::m_bbox::BBox;
 use crate::m_bbox::BoxIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACUNIT;
 use crate::options::Options;
@@ -483,7 +482,7 @@ pub fn load_line_defs(state: &mut GameState, lump: LumpNum) {
             ld.slopetype = SlopeType::Vertical;
         } else if ld.dy == Fixed::ZERO {
             ld.slopetype = SlopeType::Horizontal;
-        } else if fixed_div(ld.dy, ld.dx) > Fixed::ZERO {
+        } else if (ld.dy / ld.dx) > Fixed::ZERO {
             ld.slopetype = SlopeType::Positive;
         } else {
             ld.slopetype = SlopeType::Negative;
