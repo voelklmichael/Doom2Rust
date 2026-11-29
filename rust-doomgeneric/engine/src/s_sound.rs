@@ -19,7 +19,6 @@ use crate::i_sound::SndDevice;
 use crate::i_system::at_exit;
 use crate::i_system::error;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::p_mobj::MobjId;
 use crate::p_setup::SectorId;
@@ -30,7 +29,6 @@ use crate::sounds::SfxName;
 use crate::sounds::SoundsState;
 use crate::sounds::NUMSFX;
 use crate::sounds::{MusicName, NUMMUSIC};
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::w_wad::get_num_for_name;
 use crate::w_wad::lump_bytes;
@@ -263,8 +261,7 @@ fn adjust_sound_params(
     } else {
         angle += Angle(u32::MAX) - listener_angle;
     }
-    let angle = angle.fine();
-    let sep = 128 - fixed_mul(S_STEREO_SWING, fine_sine(angle)).to_int();
+    let sep = 128 - (S_STEREO_SWING * angle.sin()).to_int();
 
     let vol = if approx_dist < S_CLOSE_DIST {
         state.audio.s_sound.snd_sfx_volume

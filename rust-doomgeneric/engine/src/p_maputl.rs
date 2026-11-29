@@ -3,7 +3,6 @@ use crate::index::ToIndex;
 use crate::m_bbox::BBox;
 use crate::m_bbox::BoxIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -225,8 +224,8 @@ pub fn point_on_line_side(p_setup: &PSetupState, x: Fixed, y: Fixed, line: LineI
     }
     let dx: Fixed = x - line_v1.x;
     let dy: Fixed = y - line_v1.y;
-    let left: Fixed = fixed_mul(line.dy >> FRACBITS, dx);
-    let right: Fixed = fixed_mul(dy, line.dx >> FRACBITS);
+    let left: Fixed = (line.dy >> FRACBITS) * dx;
+    let right: Fixed = dy * (line.dx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -291,8 +290,8 @@ pub fn point_on_divline_side(x: Fixed, y: Fixed, line: &DivLine) -> i32 {
         }
         return 0;
     }
-    let left = fixed_mul(line.dy >> 8, dx >> 8);
-    let right = fixed_mul(dy >> 8, line.dx >> 8);
+    let left = (line.dy >> 8) * (dx >> 8);
+    let right = (dy >> 8) * (line.dx >> 8);
     if right < left {
         return 0;
     }
@@ -309,11 +308,11 @@ pub fn make_divline(p_setup: &PSetupState, li: LineId) -> DivLine {
     }
 }
 pub fn intercept_vector(v2: &DivLine, v1: &DivLine) -> Fixed {
-    let den = fixed_mul(v1.dy >> 8, v2.dx) - fixed_mul(v1.dx >> 8, v2.dy);
+    let den = (v1.dy >> 8) * v2.dx - (v1.dx >> 8) * v2.dy;
     if den == Fixed::ZERO {
         return Fixed::ZERO;
     }
-    let num = fixed_mul((v1.x - v2.x) >> 8, v1.dy) + fixed_mul((v2.y - v1.y) >> 8, v1.dx);
+    let num = ((v1.x - v2.x) >> 8) * v1.dy + ((v2.y - v1.y) >> 8) * v1.dx;
     fixed_div(num, den)
 }
 pub fn line_opening(p_maputl: &mut PMaputlState, p_setup: &mut PSetupState, linedef: LineId) {
@@ -761,7 +760,7 @@ pub fn path_traverse<F: FnMut(&mut GameState, Intercept) -> bool>(
         ),
         Ordering::Equal => (0, FRACUNIT, (256 * FRACUNIT)),
     };
-    let mut yintercept: Fixed = (y1 >> MAPBTOFRAC) + fixed_mul(partial, ystep);
+    let mut yintercept: Fixed = (y1 >> MAPBTOFRAC) + partial * ystep;
     let (mapystep, partial, xstep): (i32, Fixed, Fixed) = match yt2.cmp(&yt1) {
         Ordering::Greater => (
             1,
@@ -775,7 +774,7 @@ pub fn path_traverse<F: FnMut(&mut GameState, Intercept) -> bool>(
         ),
         Ordering::Equal => (0, FRACUNIT, (256 * FRACUNIT)),
     };
-    let mut xintercept: Fixed = (x1 >> MAPBTOFRAC) + fixed_mul(partial, xstep);
+    let mut xintercept: Fixed = (x1 >> MAPBTOFRAC) + partial * xstep;
     let mut mapx: i32 = xt1;
     let mut mapy: i32 = yt1;
     for _ in 0..64 {

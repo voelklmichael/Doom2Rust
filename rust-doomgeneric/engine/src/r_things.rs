@@ -5,7 +5,6 @@ use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -351,10 +350,7 @@ pub fn draw_vis_sprite(state: &mut GameState, vis: &VisSprite) {
     let mut frac: Fixed = vis.startfrac;
     state.render.r_things.spryscale = vis.scale;
     state.render.r_things.sprtopscreen = state.render.r_main.centeryfrac
-        - fixed_mul(
-            state.render.r_draw.dc_texturemid,
-            state.render.r_things.spryscale,
-        );
+        - state.render.r_draw.dc_texturemid * state.render.r_things.spryscale;
     state.render.r_draw.dc_x = vis.x1;
     while state.render.r_draw.dc_x <= vis.x2 {
         let texturecolumn: i32 = frac.to_int();
@@ -444,15 +440,15 @@ pub fn project_sprite(state: &mut GameState, thing_id: MobjId) {
 
     let tr_x: Fixed = thing_x - state.render.r_main.viewx;
     let tr_y: Fixed = thing_y - state.render.r_main.viewy;
-    let mut gxt: Fixed = fixed_mul(tr_x, state.render.r_main.viewcos);
-    let mut gyt: Fixed = -fixed_mul(tr_y, state.render.r_main.viewsin);
+    let mut gxt: Fixed = tr_x * state.render.r_main.viewcos;
+    let mut gyt: Fixed = -(tr_y * state.render.r_main.viewsin);
     let tz: Fixed = gxt - gyt;
     if tz < MINZ {
         return;
     }
     let xscale: Fixed = fixed_div(state.render.r_main.projection, tz);
-    gxt = -fixed_mul(tr_x, state.render.r_main.viewsin);
-    gyt = fixed_mul(tr_y, state.render.r_main.viewcos);
+    gxt = -(tr_x * state.render.r_main.viewsin);
+    gyt = tr_y * state.render.r_main.viewcos;
     let mut tx: Fixed = -(gyt + gxt);
     if tx.abs() > tz << 2 {
         return;
@@ -471,14 +467,13 @@ pub fn project_sprite(state: &mut GameState, thing_id: MobjId) {
         thing_angle,
     );
     tx -= state.render.r_data.spriteoffset[lump.index()];
-    let x1: i32 = (state.render.r_main.centerxfrac + fixed_mul(tx, xscale)).to_int();
+    let x1: i32 = (state.render.r_main.centerxfrac + tx * xscale).to_int();
     if x1 > state.render.r_draw.viewwidth {
         return;
     }
     tx += state.render.r_data.spritewidth[lump.index()];
-    let x2: i32 = (((state.render.r_main.centerxfrac + fixed_mul(tx, xscale)) >> FRACBITS)
-        - Fixed(1))
-    .to_bits();
+    let x2: i32 =
+        (((state.render.r_main.centerxfrac + tx * xscale) >> FRACBITS) - Fixed(1)).to_bits();
     if x2 < 0 {
         return;
     }
@@ -558,15 +553,13 @@ pub fn draw_psprite(state: &mut GameState, psp: &PspDef) {
     let SpriteImage { lump, flip } = sprframe.image(0);
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
     tx -= state.render.r_data.spriteoffset[lump.index()];
-    let x1: i32 = (state.render.r_main.centerxfrac
-        + fixed_mul(tx, state.render.r_things.pspritescale))
-    .to_int();
+    let x1: i32 =
+        (state.render.r_main.centerxfrac + tx * state.render.r_things.pspritescale).to_int();
     if x1 > state.render.r_draw.viewwidth {
         return;
     }
     tx += state.render.r_data.spritewidth[lump.index()];
-    let x2: i32 = (((state.render.r_main.centerxfrac
-        + fixed_mul(tx, state.render.r_things.pspritescale))
+    let x2: i32 = (((state.render.r_main.centerxfrac + tx * state.render.r_things.pspritescale)
         >> FRACBITS)
         - Fixed(1))
     .to_bits();

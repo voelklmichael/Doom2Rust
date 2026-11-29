@@ -1,7 +1,6 @@
 use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::INT_MAX;
@@ -23,7 +22,6 @@ use crate::r_main::MAXLIGHTSCALE;
 use crate::r_plane::check_plane;
 use crate::r_things::draw_masked_column;
 
-use crate::tables::fine_sine;
 use crate::tables::fine_tangent;
 use crate::tables::Angle;
 use crate::tables::ANG180;
@@ -185,10 +183,7 @@ fn render_masked_seg_column(state: &mut GameState, maskedtexturecol: ClipArray, 
         );
     }
     state.render.r_things.sprtopscreen = state.render.r_main.centeryfrac
-        - fixed_mul(
-            state.render.r_draw.dc_texturemid,
-            state.render.r_things.spryscale,
-        );
+        - state.render.r_draw.dc_texturemid * state.render.r_things.spryscale;
     state.render.r_draw.dc_iscale = Fixed(
         (0xffffffff_u32.wrapping_div(state.render.r_things.spryscale.to_bits().cast_unsigned()))
             as i32,
@@ -252,7 +247,7 @@ impl HeightFrac {
 
     /// This height projected at a 16.16 `scale`: the result keeps the 12 fractional bits.
     pub fn scaled(self, scale: Fixed) -> Self {
-        Self(fixed_mul(Fixed(self.0), scale).to_bits())
+        Self((Fixed(self.0) * scale).to_bits())
     }
 
     /// The row this value falls in, rounded down.
@@ -340,7 +335,7 @@ fn wall_texture_column(state: &mut GameState) -> Fixed {
     // front half-plane; vanilla reads past finetangent[] there.
     angle = angle.min(FINETANGENT_LEN - 1);
     let column = (state.render.r_segs.rw_offset
-        - fixed_mul(fine_tangent(angle), state.render.r_segs.rw_distance))
+        - fine_tangent(angle) * state.render.r_segs.rw_distance)
         >> FRACBITS;
     let mut index: u32 = (state.render.r_segs.rw_scale >> LIGHTSCALESHIFT)
         .to_bits()
@@ -516,8 +511,8 @@ fn set_up_wall_geometry(state: &mut GameState, start: i32, stop: i32) -> Fixed {
         [state.world.p_setup.seg(state.render.r_bsp.curline).v1.0 as usize];
     let (v1x, v1y) = (curline_v1.x, curline_v1.y);
     let hyp: Fixed = point_to_dist(&state.render.r_main, v1x, v1y);
-    let sineval: Fixed = fine_sine(distangle.fine());
-    state.render.r_segs.rw_distance = fixed_mul(hyp, sineval);
+    let sineval: Fixed = distangle.sin();
+    state.render.r_segs.rw_distance = hyp * sineval;
     state.render.r_segs.rw_x = start;
     state.render.r_bsp.drawsegs[state.render.r_bsp.ds_p].x1 = state.render.r_segs.rw_x;
     state.render.r_bsp.drawsegs[state.render.r_bsp.ds_p].x2 = stop;
@@ -846,8 +841,8 @@ fn set_up_wall_texturing(state: &mut GameState, hyp: Fixed) {
         if offsetangle > ANG90 {
             offsetangle = ANG90;
         }
-        let sineval = fine_sine(offsetangle.fine());
-        state.render.r_segs.rw_offset = fixed_mul(hyp, sineval);
+        let sineval = offsetangle.sin();
+        state.render.r_segs.rw_offset = hyp * sineval;
         if (state.render.r_segs.rw_normalangle - state.render.r_segs.rw_angle1) < ANG180 {
             state.render.r_segs.rw_offset = -state.render.r_segs.rw_offset;
         }

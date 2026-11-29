@@ -11,7 +11,6 @@ use crate::p_mobj::PMobjState;
 use crate::d_ticcmd::{BT_CHANGE, BT_SPECIAL, BT_USE, BT_WEAPONMASK, BT_WEAPONSHIFT};
 use crate::game_state::GameState;
 use crate::info::StateId;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACUNIT;
 use crate::p_map::use_lines;
@@ -21,8 +20,6 @@ use crate::p_mobj::StateNum;
 use crate::p_pspr::move_psprites;
 use crate::p_spec::player_in_special_sector;
 use crate::r_main::point_to_angle2;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::tables::ANG180;
 use crate::tables::ANG90;
@@ -38,22 +35,16 @@ pub struct PUserState {
 }
 
 pub fn p_thrust(p_mobj: &mut PMobjState, mo: MobjId, angle: Angle, amount: Fixed) {
-    let angle = angle.fine();
     let mo = p_mobj.mo_mut(mo);
-    mo.momx += fixed_mul(amount, fine_cosine(angle));
-    mo.momy += fixed_mul(amount, fine_sine(angle));
+    mo.momx += amount * angle.cos();
+    mo.momy += amount * angle.sin();
 }
 pub fn calc_height(state: &mut GameState, player_id: PlayerId) {
     let player = &mut state.game.g_game.players[player_id];
 
     let player_mo = player.mobj();
-    player.bob = fixed_mul(
-        state.world.p_mobj.mo(player_mo).momx,
-        state.world.p_mobj.mo(player_mo).momx,
-    ) + fixed_mul(
-        state.world.p_mobj.mo(player_mo).momy,
-        state.world.p_mobj.mo(player_mo).momy,
-    );
+    player.bob = state.world.p_mobj.mo(player_mo).momx * state.world.p_mobj.mo(player_mo).momx
+        + state.world.p_mobj.mo(player_mo).momy * state.world.p_mobj.mo(player_mo).momy;
     player.bob >>= 2;
     if player.bob > Fixed(MAXBOB) {
         player.bob = Fixed(MAXBOB);
@@ -67,7 +58,7 @@ pub fn calc_height(state: &mut GameState, player_id: PlayerId) {
         return;
     }
     let angle: i32 = (FINEANGLES / 20 * state.world.p_tick.leveltime) & FINEMASK;
-    let bob: Fixed = fixed_mul(player.bob / 2, fine_sine(angle.idx()));
+    let bob: Fixed = player.bob / 2 * Angle::from_fine(angle.idx()).sin();
     if player.playerstate == PlayerState::Live {
         player.viewheight += player.deltaviewheight;
         if player.viewheight > VIEWHEIGHT {

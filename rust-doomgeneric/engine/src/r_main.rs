@@ -6,7 +6,6 @@ use crate::game_state::GameState;
 use crate::game_state::Render;
 use crate::index::ToIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -32,8 +31,6 @@ use crate::r_segs::RSegsState;
 use crate::r_sky::init_sky_map;
 use crate::r_things::clear_sprites;
 use crate::r_things::draw_masked;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::fine_tangent;
 use crate::tables::slope_div;
 use crate::tables::tan_to_angle;
@@ -169,8 +166,8 @@ pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
         }
         return 0;
     }
-    let left = fixed_mul(node.dy >> FRACBITS, dx);
-    let right = fixed_mul(dy, node.dx >> FRACBITS);
+    let left = (node.dy >> FRACBITS) * dx;
+    let right = dy * (node.dx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -203,8 +200,8 @@ pub fn point_on_seg_side(p_setup: &PSetupState, x: Fixed, y: Fixed, line: SegId)
         }
         return 0;
     }
-    let left: Fixed = fixed_mul(ldy >> FRACBITS, dx);
-    let right: Fixed = fixed_mul(dy, ldx >> FRACBITS);
+    let left: Fixed = (ldy >> FRACBITS) * dx;
+    let right: Fixed = dy * (ldx >> FRACBITS);
     if right < left {
         return 0;
     }
@@ -293,17 +290,17 @@ pub fn point_to_dist(r_main: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     } else {
         fixed_div(dy, dx)
     };
-    let angle: i32 = (tan_to_angle((frac >> DBITS).to_bits().idx()) + ANG90).fine() as i32;
-    let dist: Fixed = fixed_div(dx, fine_sine(angle.idx()));
+    let angle = tan_to_angle((frac >> DBITS).to_bits().idx()) + ANG90;
+    let dist: Fixed = fixed_div(dx, angle.sin());
     dist
 }
 pub fn scale_from_global_angle(r_main: &RMainState, r_segs: &RSegsState, visangle: Angle) -> Fixed {
     let anglea: Angle = ANG90 + (visangle - r_main.viewangle);
     let angleb: Angle = ANG90 + (visangle - r_segs.rw_normalangle);
-    let sinea: Fixed = fine_sine(anglea.fine());
-    let sineb: Fixed = fine_sine(angleb.fine());
-    let num: Fixed = fixed_mul(r_main.projection, sineb) << r_main.detailshift;
-    let den: Fixed = fixed_mul(r_segs.rw_distance, sinea);
+    let sinea: Fixed = anglea.sin();
+    let sineb: Fixed = angleb.sin();
+    let num: Fixed = (r_main.projection * sineb) << r_main.detailshift;
+    let den: Fixed = r_segs.rw_distance * sinea;
     if den.to_bits() > num.to_int() {
         fixed_div(num, den).clamp(Fixed(256), 64 * FRACUNIT)
     } else {
@@ -322,7 +319,7 @@ pub fn init_texture_mapping(r_draw: &RDrawState, r_main: &mut RMainState) {
         } else if tangent < -FRACUNIT * 2 {
             r_draw.viewwidth + 1
         } else {
-            let t = fixed_mul(tangent, focallength);
+            let t = tangent * focallength;
             (r_main.centerxfrac - t + FRACUNIT - Fixed(1))
                 .to_int()
                 .clamp(-1, r_draw.viewwidth + 1)
@@ -418,7 +415,7 @@ pub fn execute_set_view_size(render: &mut Render) {
         );
     }
     for i in 0..render.r_draw.viewwidth.idx() {
-        let cosadj: Fixed = fine_cosine(render.r_main.xtoviewangle[i].fine()).abs();
+        let cosadj: Fixed = render.r_main.xtoviewangle[i].cos().abs();
         render.r_plane.distscale[i] = fixed_div(FRACUNIT, cosadj);
     }
     for i in 0..LIGHTLEVELS {
@@ -479,8 +476,8 @@ pub fn setup_frame(state: &mut GameState, player_id: PlayerId) {
     state.render.r_main.viewangle = player_mo.angle + state.render.r_main.viewangleoffset;
     state.render.r_main.extralight = extralight;
     state.render.r_main.viewz = viewz;
-    state.render.r_main.viewsin = fine_sine(state.render.r_main.viewangle.fine());
-    state.render.r_main.viewcos = fine_cosine(state.render.r_main.viewangle.fine());
+    state.render.r_main.viewsin = state.render.r_main.viewangle.sin();
+    state.render.r_main.viewcos = state.render.r_main.viewangle.cos();
     state.render.r_main.sscount = 0;
     if fixedcolormap != 0 {
         let colormap = fixedcolormap;

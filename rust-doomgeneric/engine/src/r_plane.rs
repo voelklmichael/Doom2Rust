@@ -3,7 +3,6 @@ use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::r_draw::RDrawState;
 use crate::r_main::RMainState;
@@ -18,8 +17,6 @@ use crate::r_main::LIGHTZSHIFT;
 use crate::r_main::MAXLIGHTZ;
 use crate::r_segs::MAXDRAWSEGS;
 
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::ANG90;
 use crate::w_wad::lump_bytes;
 use crate::w_wad::release_lump_num;
@@ -102,25 +99,19 @@ pub fn map_plane(state: &mut GameState, y: i32, x1: i32, x2: i32) {
             state.render.r_plane.cacheddistance[y.idx()]
         } else {
             state.render.r_plane.cachedheight[y.idx()] = state.render.r_plane.planeheight;
-            state.render.r_plane.cacheddistance[y.idx()] = fixed_mul(
-                state.render.r_plane.planeheight,
-                state.render.r_plane.yslope[y.idx()],
-            );
+            state.render.r_plane.cacheddistance[y.idx()] =
+                state.render.r_plane.planeheight * state.render.r_plane.yslope[y.idx()];
             let distance = state.render.r_plane.cacheddistance[y.idx()];
-            state.render.r_plane.cachedxstep[y.idx()] =
-                fixed_mul(distance, state.render.r_plane.basexscale);
+            state.render.r_plane.cachedxstep[y.idx()] = distance * state.render.r_plane.basexscale;
             state.render.r_draw.ds_xstep = state.render.r_plane.cachedxstep[y.idx()];
-            state.render.r_plane.cachedystep[y.idx()] =
-                fixed_mul(distance, state.render.r_plane.baseyscale);
+            state.render.r_plane.cachedystep[y.idx()] = distance * state.render.r_plane.baseyscale;
             state.render.r_draw.ds_ystep = state.render.r_plane.cachedystep[y.idx()];
             distance
         };
-    let length: Fixed = fixed_mul(distance, state.render.r_plane.distscale[x1.idx()]);
-    let angle: usize =
-        (state.render.r_main.viewangle + state.render.r_main.xtoviewangle[x1.idx()]).fine();
-    state.render.r_draw.ds_xfrac =
-        state.render.r_main.viewx + fixed_mul(fine_cosine(angle), length);
-    state.render.r_draw.ds_yfrac = -state.render.r_main.viewy - fixed_mul(fine_sine(angle), length);
+    let length: Fixed = distance * state.render.r_plane.distscale[x1.idx()];
+    let angle = state.render.r_main.viewangle + state.render.r_main.xtoviewangle[x1.idx()];
+    state.render.r_draw.ds_xfrac = state.render.r_main.viewx + angle.cos() * length;
+    state.render.r_draw.ds_yfrac = -state.render.r_main.viewy - angle.sin() * length;
     if let Some(colormap) = state.render.r_main.fixedcolormap {
         state.render.r_draw.ds_colormap = colormap;
     } else {
@@ -148,9 +139,9 @@ pub fn clear_planes(r_draw: &RDrawState, r_main: &RMainState, r_plane: &mut RPla
     r_plane.lastvisplane = 0;
     r_plane.lastopening = 0;
     r_plane.cachedheight = [Fixed::ZERO; 200];
-    let angle: usize = (r_main.viewangle - ANG90).fine();
-    r_plane.basexscale = fixed_div(fine_cosine(angle), r_main.centerxfrac);
-    r_plane.baseyscale = -fixed_div(fine_sine(angle), r_main.centerxfrac);
+    let angle = r_main.viewangle - ANG90;
+    r_plane.basexscale = fixed_div(angle.cos(), r_main.centerxfrac);
+    r_plane.baseyscale = -fixed_div(angle.sin(), r_main.centerxfrac);
 }
 pub fn find_plane(
     r_plane: &mut RPlaneState,

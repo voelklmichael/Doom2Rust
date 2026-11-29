@@ -11,7 +11,6 @@ use crate::g_game::GGameState;
 use crate::game_state::GameState;
 use crate::index::ToIndex;
 use crate::info::StateId;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACUNIT;
 use crate::m_random::p_random;
@@ -34,8 +33,6 @@ use crate::r_main::point_to_angle2;
 use crate::s_sound::s_start_sound;
 use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::tables::ANG180;
 use crate::tables::ANG90;
@@ -220,17 +217,11 @@ pub fn weapon_ready(state: &mut GameState, player: PlayerId, position: i32) {
         state.game.g_game.players[player].attackdown = false;
     }
     let mut angle: i32 = (128 * state.world.p_tick.leveltime) & FINEMASK;
-    state.game.g_game.players[player].psprites[position.idx()].sx = FRACUNIT
-        + fixed_mul(
-            state.game.g_game.players[player].bob,
-            fine_cosine(angle.idx()),
-        );
+    state.game.g_game.players[player].psprites[position.idx()].sx =
+        FRACUNIT + state.game.g_game.players[player].bob * Angle::from_fine(angle.idx()).cos();
     angle &= FINEANGLES / 2 - 1;
-    state.game.g_game.players[player].psprites[position.idx()].sy = 32 * FRACUNIT
-        + fixed_mul(
-            state.game.g_game.players[player].bob,
-            fine_sine(angle.idx()),
-        );
+    state.game.g_game.players[player].psprites[position.idx()].sy =
+        32 * FRACUNIT + state.game.g_game.players[player].bob * Angle::from_fine(angle.idx()).sin();
 }
 pub fn re_fire(state: &mut GameState, player: PlayerId, _position: i32) {
     if state.game.g_game.players[player].cmd.buttons & BT_ATTACK != 0
