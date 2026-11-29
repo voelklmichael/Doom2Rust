@@ -2645,7 +2645,7 @@ pub fn spawn_missile(
     if dist < Fixed(1) {
         dist = Fixed(1);
     }
-    state.world.p_mobj.mo_mut(th).momz = Fixed((dz - sz) / dist);
+    state.world.p_mobj.mo_mut(th).momz = Fixed((dz - sz).quotient(dist));
     check_missile_spawn(state, th);
     th
 }

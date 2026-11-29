@@ -996,7 +996,8 @@ pub fn a_tracer(state: &mut GameState, actor: MobjId) {
         dist = Fixed(1);
     }
     let slope: Fixed = Fixed(
-        (state.world.p_mobj.mo(dest).z + 40 * FRACUNIT - state.world.p_mobj.mo(actor).z) / dist,
+        (state.world.p_mobj.mo(dest).z + 40 * FRACUNIT - state.world.p_mobj.mo(actor).z)
+            .quotient(dist),
     );
     if slope < state.world.p_mobj.mo(actor).momz {
         state.world.p_mobj.mo_mut(actor).momz -= FRACUNIT / 8;
@@ -1354,7 +1355,7 @@ pub fn skull_attack(state: &mut GameState, actor: MobjId) {
     state.world.p_mobj.mo_mut(actor).momz = Fixed(
         (state.world.p_mobj.mo(dest).z + (state.world.p_mobj.mo(dest).height >> 1)
             - state.world.p_mobj.mo(actor).z)
-            / dist,
+            .quotient(dist),
     );
 }
 pub fn pain_shoot_skull(state: &mut GameState, actor: MobjId, angle: Angle) {
@@ -1650,7 +1651,7 @@ pub fn brain_spit(state: &mut GameState, mo: MobjId) {
     state.world.p_mobj.mo_mut(newmobj).target = Some(targ);
     state.world.p_mobj.mo_mut(newmobj).reactiontime = (state.world.p_mobj.mo(targ).y
         - state.world.p_mobj.mo(mo).y)
-        / state.world.p_mobj.mo(newmobj).momy
+        .quotient(state.world.p_mobj.mo(newmobj).momy)
         / state
             .assets
             .info

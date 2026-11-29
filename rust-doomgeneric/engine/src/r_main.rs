@@ -5,7 +5,6 @@ use crate::doomdef::SCREENWIDTH;
 use crate::game_state::GameState;
 use crate::game_state::Render;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -288,10 +287,10 @@ pub fn point_to_dist(r_main: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     let frac: Fixed = if dx == Fixed::ZERO {
         Fixed::ZERO
     } else {
-        fixed_div(dy, dx)
+        dy / dx
     };
     let angle = tan_to_angle((frac >> DBITS).to_bits().idx()) + ANG90;
-    let dist: Fixed = fixed_div(dx, angle.sin());
+    let dist: Fixed = dx / angle.sin();
     dist
 }
 pub fn scale_from_global_angle(r_main: &RMainState, r_segs: &RSegsState, visangle: Angle) -> Fixed {
@@ -302,16 +301,14 @@ pub fn scale_from_global_angle(r_main: &RMainState, r_segs: &RSegsState, visangl
     let num: Fixed = (r_main.projection * sineb) << r_main.detailshift;
     let den: Fixed = r_segs.rw_distance * sinea;
     if den.to_bits() > num.to_int() {
-        fixed_div(num, den).clamp(Fixed(256), 64 * FRACUNIT)
+        (num / den).clamp(Fixed(256), 64 * FRACUNIT)
     } else {
         64 * FRACUNIT
     }
 }
 pub fn init_texture_mapping(r_draw: &RDrawState, r_main: &mut RMainState) {
-    let focallength: Fixed = fixed_div(
-        r_main.centerxfrac,
-        fine_tangent((FINEANGLES / 4 + FIELDOFVIEW / 2) as usize),
-    );
+    let focallength: Fixed =
+        r_main.centerxfrac / fine_tangent((FINEANGLES / 4 + FIELDOFVIEW / 2) as usize);
     for i in 0..(FINEANGLES / 2) as usize {
         let tangent = fine_tangent(i);
         let t: i32 = if tangent > FRACUNIT * 2 {
@@ -347,10 +344,8 @@ pub fn init_light_tables(r_main: &mut RMainState) {
     for i in 0..LIGHTLEVELS {
         let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTZ {
-            let mut scale: Fixed = fixed_div(
-                SCREENWIDTH / 2 * FRACUNIT,
-                Fixed((j as i32 + 1) << LIGHTZSHIFT),
-            );
+            let mut scale: Fixed =
+                SCREENWIDTH / 2 * FRACUNIT / Fixed((j as i32 + 1) << LIGHTZSHIFT);
             scale >>= LIGHTSCALESHIFT;
             let mut level: i32 = startmap - scale.to_bits() / DISTMAP;
             if level < 0 {
@@ -409,14 +404,12 @@ pub fn execute_set_view_size(render: &mut Render) {
     for i in 0..render.r_draw.viewheight {
         let mut dy: Fixed = Fixed::from_int(i - render.r_draw.viewheight / 2) + FRACUNIT / 2;
         dy = dy.abs();
-        render.r_plane.yslope[i.idx()] = fixed_div(
-            (render.r_draw.viewwidth << render.r_main.detailshift) / 2 * FRACUNIT,
-            dy,
-        );
+        render.r_plane.yslope[i.idx()] =
+            (render.r_draw.viewwidth << render.r_main.detailshift) / 2 * FRACUNIT / dy;
     }
     for i in 0..render.r_draw.viewwidth.idx() {
         let cosadj: Fixed = render.r_main.xtoviewangle[i].cos().abs();
-        render.r_plane.distscale[i] = fixed_div(FRACUNIT, cosadj);
+        render.r_plane.distscale[i] = FRACUNIT / cosadj;
     }
     for i in 0..LIGHTLEVELS {
         let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;

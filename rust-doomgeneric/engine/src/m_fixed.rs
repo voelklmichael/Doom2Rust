@@ -9,12 +9,12 @@ pub const INT_MIN: i32 = i32::MIN;
 
 /// A 16.16 fixed-point number (`fixed_t` in the original).
 ///
-/// Addition, subtraction, negation and multiplication work on two `Fixed` values, and scaling by a
+/// Addition, subtraction, negation, multiplication and division work on two `Fixed` values, and scaling by a
 /// plain integer uses `*` and `/`. Fixed-point multiplication rounds towards negative infinity, so
 /// it is not associative: `a * (b * c)` and `(a * b) * c` can differ in the last bit.
 ///
-/// Dividing two `Fixed` values is [`fixed_div`] (it saturates on overflow); `Fixed / Fixed` is the
-/// truncating integer quotient.
+/// Division saturates on overflow, like the original `FixedDiv`. The truncating integer quotient
+/// of the raw values is [`Fixed::quotient`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
 pub struct Fixed(pub i32);
@@ -60,6 +60,13 @@ impl Fixed {
     #[inline(always)]
     pub const fn abs(self) -> Self {
         Self(self.0.abs())
+    }
+
+    /// The truncating integer quotient of the raw values: how many whole `rhs` fit in `self`
+    /// (a plain number, not a `Fixed`; it rounds towards zero, unlike [`Fixed::to_int`]).
+    #[inline(always)]
+    pub const fn quotient(self, rhs: Self) -> i32 {
+        self.0 / rhs.0
     }
 }
 
@@ -118,6 +125,32 @@ impl MulAssign for Fixed {
     }
 }
 
+/// Fixed-point division (`FixedDiv` in the original): saturates to [`Fixed::MAX`] / [`Fixed::MIN`]
+/// when the quotient would not fit, otherwise the 64-bit `(a << FRACBITS) / b`.
+impl Div for Fixed {
+    type Output = Self;
+    #[inline]
+    fn div(self, rhs: Self) -> Self {
+        if self.0.abs() >> 14 >= rhs.0.abs() {
+            if self.0 ^ rhs.0 < 0 {
+                Self::MIN
+            } else {
+                Self::MAX
+            }
+        } else {
+            let result: i64 = (i64::from(self.0) << FRACBITS) / i64::from(rhs.0);
+            Self(result as i32)
+        }
+    }
+}
+
+impl DivAssign for Fixed {
+    #[inline]
+    fn div_assign(&mut self, rhs: Self) {
+        *self = *self / rhs;
+    }
+}
+
 /// Scale by a plain integer.
 impl Mul<i32> for Fixed {
     type Output = Self;
@@ -154,15 +187,6 @@ impl DivAssign<i32> for Fixed {
     #[inline(always)]
     fn div_assign(&mut self, rhs: i32) {
         self.0 /= rhs;
-    }
-}
-
-/// Truncating integer quotient of two fixed-point values (a plain number, not a `Fixed`).
-impl Div for Fixed {
-    type Output = i32;
-    #[inline(always)]
-    fn div(self, rhs: Self) -> i32 {
-        self.0 / rhs.0
     }
 }
 
@@ -220,19 +244,6 @@ impl BitAnd<i32> for Fixed {
     }
 }
 
-pub fn fixed_div(a: Fixed, b: Fixed) -> Fixed {
-    if a.0.abs() >> 14 >= b.0.abs() {
-        if a.0 ^ b.0 < 0 {
-            Fixed::MIN
-        } else {
-            Fixed::MAX
-        }
-    } else {
-        let result: i64 = (i64::from(a.0) << 16) / i64::from(b.0);
-        Fixed(result as i32)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,7 +254,7 @@ mod tests {
         assert_eq!(Fixed::from_int(-3).to_int(), -3);
         // `>> FRACBITS` floors, unlike a division by FRACUNIT.
         assert_eq!(Fixed(-1).to_int(), -1);
-        assert_eq!(Fixed(-1) / FRACUNIT, 0);
+        assert_eq!(Fixed(-1).quotient(FRACUNIT), 0);
         assert_eq!((FRACUNIT * 2 + Fixed(1)).to_int(), 2);
     }
 
@@ -258,21 +269,21 @@ mod tests {
     }
 
     #[test]
-    fn multiplication_and_fixed_div_keep_sixteen_fraction_bits() {
+    fn multiplication_and_division_keep_sixteen_fraction_bits() {
         let half = FRACUNIT / 2;
         assert_eq!(half * half, FRACUNIT / 4);
         assert_eq!(Fixed::from_int(-3) * half, Fixed(-0x18000));
-        assert_eq!(fixed_div(FRACUNIT, Fixed::from_int(4)), FRACUNIT / 4);
+        assert_eq!(FRACUNIT / Fixed::from_int(4), FRACUNIT / 4);
         assert_eq!(
-            fixed_div(Fixed::from_int(-6), Fixed::from_int(3)),
+            Fixed::from_int(-6) / Fixed::from_int(3),
             Fixed::from_int(-2)
         );
     }
 
     #[test]
-    fn fixed_div_saturates_when_the_quotient_would_overflow() {
-        assert_eq!(fixed_div(Fixed::from_int(1 << 14), Fixed(1)), Fixed::MAX);
-        assert_eq!(fixed_div(Fixed::from_int(-(1 << 14)), Fixed(1)), Fixed::MIN);
+    fn division_saturates_when_the_quotient_would_overflow() {
+        assert_eq!(Fixed::from_int(1 << 14) / Fixed(1), Fixed::MAX);
+        assert_eq!(Fixed::from_int(-(1 << 14)) / Fixed(1), Fixed::MIN);
     }
 
     #[test]

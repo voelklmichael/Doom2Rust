@@ -4,7 +4,6 @@ use crate::i_system::error;
 use crate::index::ToIndex;
 use crate::m_bbox::BBox;
 use crate::m_bbox::BoxIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -809,10 +808,7 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
             state.world.p_setup.sector(front).floorheight
                 != state.world.p_setup.sector(back).floorheight
         }) {
-            let slope = fixed_div(
-                state.world.p_maputl.openbottom - state.world.p_map.shootz,
-                dist,
-            );
+            let slope = (state.world.p_maputl.openbottom - state.world.p_map.shootz) / dist;
             if slope > state.world.p_sight.bottomslope {
                 state.world.p_sight.bottomslope = slope;
             }
@@ -821,10 +817,7 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
             state.world.p_setup.sector(front).ceilingheight
                 != state.world.p_setup.sector(back).ceilingheight
         }) {
-            let slope = fixed_div(
-                state.world.p_maputl.opentop - state.world.p_map.shootz,
-                dist,
-            );
+            let slope = (state.world.p_maputl.opentop - state.world.p_map.shootz) / dist;
             if slope < state.world.p_sight.topslope {
                 state.world.p_sight.topslope = slope;
             }
@@ -851,15 +844,14 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
         return true;
     }
     let dist: Fixed = state.world.p_map.attackrange * intercept.frac;
-    let mut thingtopslope: Fixed = fixed_div(
-        state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height - state.world.p_map.shootz,
-        dist,
-    );
+    let mut thingtopslope: Fixed = (state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height
+        - state.world.p_map.shootz)
+        / dist;
     if thingtopslope < state.world.p_sight.bottomslope {
         return true;
     }
     let mut thingbottomslope: Fixed =
-        fixed_div(state.world.p_mobj.mo(th).z - state.world.p_map.shootz, dist);
+        (state.world.p_mobj.mo(th).z - state.world.p_map.shootz) / dist;
     if thingbottomslope > state.world.p_sight.topslope {
         return true;
     }
@@ -875,7 +867,7 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
 }
 /// Where a shot that reached `intercept` ends, `back_off` short of it along the shot: (x, y, z).
 fn shot_point(state: &GameState, intercept: Intercept, back_off: Fixed) -> (Fixed, Fixed, Fixed) {
-    let frac: Fixed = intercept.frac - fixed_div(back_off, state.world.p_map.attackrange);
+    let frac: Fixed = intercept.frac - back_off / state.world.p_map.attackrange;
     let trace = &state.world.p_maputl.trace;
     let x = trace.x + trace.dx * frac;
     let y = trace.y + trace.dy * frac;
@@ -916,15 +908,11 @@ fn shoot_line(state: &mut GameState, shootthing: MobjId, li: LineId, intercept: 
             }
         };
         let hits_line = (check_floor
-            && fixed_div(
-                state.world.p_maputl.openbottom - state.world.p_map.shootz,
-                dist,
-            ) > state.world.p_map.aimslope)
+            && (state.world.p_maputl.openbottom - state.world.p_map.shootz) / dist
+                > state.world.p_map.aimslope)
             || (check_ceiling
-                && fixed_div(
-                    state.world.p_maputl.opentop - state.world.p_map.shootz,
-                    dist,
-                ) < state.world.p_map.aimslope);
+                && (state.world.p_maputl.opentop - state.world.p_map.shootz) / dist
+                    < state.world.p_map.aimslope);
         if !hits_line {
             // The shot passes through.
             return true;
@@ -977,15 +965,13 @@ fn shoot_thing(state: &mut GameState, shootthing: MobjId, intercept: Intercept) 
         return true;
     }
     let dist: Fixed = state.world.p_map.attackrange * intercept.frac;
-    let thingtopslope: Fixed = fixed_div(
-        state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height - state.world.p_map.shootz,
-        dist,
-    );
+    let thingtopslope: Fixed = (state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height
+        - state.world.p_map.shootz)
+        / dist;
     if thingtopslope < state.world.p_map.aimslope {
         return true;
     }
-    let thingbottomslope: Fixed =
-        fixed_div(state.world.p_mobj.mo(th).z - state.world.p_map.shootz, dist);
+    let thingbottomslope: Fixed = (state.world.p_mobj.mo(th).z - state.world.p_map.shootz) / dist;
     if thingbottomslope > state.world.p_map.aimslope {
         return true;
     }

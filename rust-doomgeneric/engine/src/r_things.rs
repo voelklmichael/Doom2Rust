@@ -4,7 +4,6 @@ use crate::doomdef::SCREENWIDTH;
 use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -446,7 +445,7 @@ pub fn project_sprite(state: &mut GameState, thing_id: MobjId) {
     if tz < MINZ {
         return;
     }
-    let xscale: Fixed = fixed_div(state.render.r_main.projection, tz);
+    let xscale: Fixed = state.render.r_main.projection / tz;
     gxt = -(tr_x * state.render.r_main.viewsin);
     gyt = tr_y * state.render.r_main.viewcos;
     let mut tx: Fixed = -(gyt + gxt);
@@ -491,7 +490,7 @@ pub fn project_sprite(state: &mut GameState, thing_id: MobjId) {
     } else {
         x2
     };
-    let iscale: Fixed = fixed_div(FRACUNIT, xscale);
+    let iscale: Fixed = FRACUNIT / xscale;
     if flip {
         vis.startfrac = state.render.r_data.spritewidth[lump.index()] - Fixed(1);
         vis.xiscale = -iscale;

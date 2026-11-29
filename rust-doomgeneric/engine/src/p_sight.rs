@@ -1,7 +1,6 @@
 use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
-use crate::m_fixed::fixed_div;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::p_maputl::DivLine;
@@ -78,7 +77,7 @@ pub fn intercept_vector2(v2: &DivLine, v1: &DivLine) -> Fixed {
         return Fixed::ZERO;
     }
     let num = ((v1.x - v2.x) >> 8) * v1.dy + ((v2.y - v1.y) >> 8) * v1.dx;
-    fixed_div(num, den)
+    num / den
 }
 pub fn cross_subsector(p_setup: &mut PSetupState, p_sight: &mut PSightState, num: i32) -> bool {
     if num >= p_setup.numsubsectors {
@@ -141,13 +140,13 @@ pub fn cross_subsector(p_setup: &mut PSetupState, p_sight: &mut PSightState, num
         }
         let frac = intercept_vector2(&strace, &divl);
         if front_floor != back_floor {
-            let slope = fixed_div(openbottom - p_sight.sightzstart, frac);
+            let slope = (openbottom - p_sight.sightzstart) / frac;
             if slope > p_sight.bottomslope {
                 p_sight.bottomslope = slope;
             }
         }
         if front_ceiling != back_ceiling {
-            let slope = fixed_div(opentop - p_sight.sightzstart, frac);
+            let slope = (opentop - p_sight.sightzstart) / frac;
             if slope < p_sight.topslope {
                 p_sight.topslope = slope;
             }
