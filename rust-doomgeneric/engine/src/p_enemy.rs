@@ -10,7 +10,6 @@ use crate::p_mobj::PMobjState;
 use crate::d_player::PlayerId;
 use crate::g_game::exit_level;
 use crate::i_system::error;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_random::p_random;
 use crate::p_doors::do_door;
@@ -50,8 +49,6 @@ use crate::r_main::point_to_angle2;
 use crate::s_sound::s_start_sound;
 use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 
 use crate::game_state::GameState;
@@ -971,27 +968,21 @@ pub fn a_tracer(state: &mut GameState, actor: MobjId) {
             }
         }
     }
-    let exact = state.world.p_mobj.mo(actor).angle.fine();
-    state.world.p_mobj.mo_mut(actor).momx = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(actor).kind)
-                .speed,
-        ),
-        fine_cosine(exact),
-    );
-    state.world.p_mobj.mo_mut(actor).momy = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(actor).kind)
-                .speed,
-        ),
-        fine_sine(exact),
-    );
+    let exact = state.world.p_mobj.mo(actor).angle;
+    state.world.p_mobj.mo_mut(actor).momx = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(actor).kind)
+            .speed,
+    ) * exact.cos();
+    state.world.p_mobj.mo_mut(actor).momy = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(actor).kind)
+            .speed,
+    ) * exact.sin();
     let mut dist: Fixed = aprox_distance(
         state.world.p_mobj.mo(dest).x - state.world.p_mobj.mo(actor).x,
         state.world.p_mobj.mo(dest).y - state.world.p_mobj.mo(actor).y,
@@ -1171,12 +1162,10 @@ pub fn a_fire(state: &mut GameState, actor: MobjId) {
     if !check_sight(state, target, dest) {
         return;
     }
-    let an: usize = state.world.p_mobj.mo(dest).angle.fine();
+    let an = state.world.p_mobj.mo(dest).angle;
     unset_thing_position(&mut state.world.p_mobj, &mut state.world.p_setup, actor);
-    state.world.p_mobj.mo_mut(actor).x =
-        state.world.p_mobj.mo(dest).x + fixed_mul(24 * FRACUNIT, fine_cosine(an));
-    state.world.p_mobj.mo_mut(actor).y =
-        state.world.p_mobj.mo(dest).y + fixed_mul(24 * FRACUNIT, fine_sine(an));
+    state.world.p_mobj.mo_mut(actor).x = state.world.p_mobj.mo(dest).x + 24 * FRACUNIT * an.cos();
+    state.world.p_mobj.mo_mut(actor).y = state.world.p_mobj.mo(dest).y + 24 * FRACUNIT * an.sin();
     state.world.p_mobj.mo_mut(actor).z = state.world.p_mobj.mo(dest).z;
     set_thing_position(&mut state.world.p_mobj, &mut state.world.p_setup, actor);
 }
@@ -1213,14 +1202,12 @@ pub fn vile_attack(state: &mut GameState, actor: MobjId) {
             .info
             .mobjinfo_mut(state.world.p_mobj.mo(target).kind)
             .mass;
-    let an: usize = state.world.p_mobj.mo(actor).angle.fine();
+    let an = state.world.p_mobj.mo(actor).angle;
     let Some(fire) = live_tracer(&state.world.p_mobj, actor) else {
         return;
     };
-    state.world.p_mobj.mo_mut(fire).x =
-        state.world.p_mobj.mo(target).x - fixed_mul(24 * FRACUNIT, fine_cosine(an));
-    state.world.p_mobj.mo_mut(fire).y =
-        state.world.p_mobj.mo(target).y - fixed_mul(24 * FRACUNIT, fine_sine(an));
+    state.world.p_mobj.mo_mut(fire).x = state.world.p_mobj.mo(target).x - 24 * FRACUNIT * an.cos();
+    state.world.p_mobj.mo_mut(fire).y = state.world.p_mobj.mo(target).y - 24 * FRACUNIT * an.sin();
     p_radius_attack(state, fire, Some(actor), 70);
 }
 pub const FATSPREAD: Angle = Angle(ANG90.to_bits() / 8);
@@ -1242,27 +1229,21 @@ pub fn fat_attack1(state: &mut GameState, actor: MobjId) {
     spawn_missile(state, actor, target, MobjType::Fatshot);
     let mo: MobjId = spawn_missile(state, actor, target, MobjType::Fatshot);
     state.world.p_mobj.mo_mut(mo).angle = state.world.p_mobj.mo(mo).angle + FATSPREAD;
-    let an: usize = state.world.p_mobj.mo(mo).angle.fine();
-    state.world.p_mobj.mo_mut(mo).momx = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_cosine(an),
-    );
-    state.world.p_mobj.mo_mut(mo).momy = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_sine(an),
-    );
+    let an = state.world.p_mobj.mo(mo).angle;
+    state.world.p_mobj.mo_mut(mo).momx = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.cos();
+    state.world.p_mobj.mo_mut(mo).momy = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.sin();
 }
 pub fn fat_attack2(state: &mut GameState, actor: MobjId) {
     face_target(state, actor);
@@ -1278,27 +1259,21 @@ pub fn fat_attack2(state: &mut GameState, actor: MobjId) {
     spawn_missile(state, actor, target, MobjType::Fatshot);
     let mo: MobjId = spawn_missile(state, actor, target, MobjType::Fatshot);
     state.world.p_mobj.mo_mut(mo).angle = state.world.p_mobj.mo(mo).angle - FATSPREAD * 2;
-    let an: usize = state.world.p_mobj.mo(mo).angle.fine();
-    state.world.p_mobj.mo_mut(mo).momx = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_cosine(an),
-    );
-    state.world.p_mobj.mo_mut(mo).momy = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_sine(an),
-    );
+    let an = state.world.p_mobj.mo(mo).angle;
+    state.world.p_mobj.mo_mut(mo).momx = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.cos();
+    state.world.p_mobj.mo_mut(mo).momy = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.sin();
 }
 pub fn fat_attack3(state: &mut GameState, actor: MobjId) {
     face_target(state, actor);
@@ -1312,50 +1287,38 @@ pub fn fat_attack3(state: &mut GameState, actor: MobjId) {
     let target: MobjId = target_id;
     let mut mo: MobjId = spawn_missile(state, actor, target, MobjType::Fatshot);
     state.world.p_mobj.mo_mut(mo).angle = state.world.p_mobj.mo(mo).angle - FATSPREAD / 2;
-    let mut an: i32 = state.world.p_mobj.mo(mo).angle.fine() as i32;
-    state.world.p_mobj.mo_mut(mo).momx = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_cosine(an.idx()),
-    );
-    state.world.p_mobj.mo_mut(mo).momy = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_sine(an.idx()),
-    );
+    let mut an = state.world.p_mobj.mo(mo).angle;
+    state.world.p_mobj.mo_mut(mo).momx = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.cos();
+    state.world.p_mobj.mo_mut(mo).momy = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.sin();
     mo = spawn_missile(state, actor, target, MobjType::Fatshot);
     state.world.p_mobj.mo_mut(mo).angle = state.world.p_mobj.mo(mo).angle + FATSPREAD / 2;
-    an = state.world.p_mobj.mo(mo).angle.fine() as i32;
-    state.world.p_mobj.mo_mut(mo).momx = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_cosine(an.idx()),
-    );
-    state.world.p_mobj.mo_mut(mo).momy = fixed_mul(
-        Fixed(
-            state
-                .assets
-                .info
-                .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
-                .speed,
-        ),
-        fine_sine(an.idx()),
-    );
+    an = state.world.p_mobj.mo(mo).angle;
+    state.world.p_mobj.mo_mut(mo).momx = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.cos();
+    state.world.p_mobj.mo_mut(mo).momy = Fixed(
+        state
+            .assets
+            .info
+            .mobjinfo_mut(state.world.p_mobj.mo(mo).kind)
+            .speed,
+    ) * an.sin();
 }
 pub const SKULLSPEED: Fixed = Fixed::from_int(20);
 pub fn skull_attack(state: &mut GameState, actor: MobjId) {
@@ -1377,9 +1340,9 @@ pub fn skull_attack(state: &mut GameState, actor: MobjId) {
         .attacksound;
     s_start_sound(state, SoundOrigin::Mobj(actor), attacksound);
     face_target(state, actor);
-    let an: usize = state.world.p_mobj.mo(actor).angle.fine();
-    state.world.p_mobj.mo_mut(actor).momx = fixed_mul(SKULLSPEED, fine_cosine(an));
-    state.world.p_mobj.mo_mut(actor).momy = fixed_mul(SKULLSPEED, fine_sine(an));
+    let an = state.world.p_mobj.mo(actor).angle;
+    state.world.p_mobj.mo_mut(actor).momx = SKULLSPEED * an.cos();
+    state.world.p_mobj.mo_mut(actor).momy = SKULLSPEED * an.sin();
     let mut dist: Fixed = aprox_distance(
         state.world.p_mobj.mo(dest).x - state.world.p_mobj.mo(actor).x,
         state.world.p_mobj.mo(dest).y - state.world.p_mobj.mo(actor).y,
@@ -1405,7 +1368,7 @@ pub fn pain_shoot_skull(state: &mut GameState, actor: MobjId, angle: Angle) {
     if count > 20 {
         return;
     }
-    let an: usize = angle.fine();
+    let an = angle;
     let prestep: Fixed = 4 * FRACUNIT
         + Fixed(
             (3 * (state
@@ -1417,8 +1380,8 @@ pub fn pain_shoot_skull(state: &mut GameState, actor: MobjId, angle: Angle) {
                 / 2)
             .to_bits(),
         );
-    let x: Fixed = state.world.p_mobj.mo(actor).x + fixed_mul(prestep, fine_cosine(an));
-    let y: Fixed = state.world.p_mobj.mo(actor).y + fixed_mul(prestep, fine_sine(an));
+    let x: Fixed = state.world.p_mobj.mo(actor).x + prestep * an.cos();
+    let y: Fixed = state.world.p_mobj.mo(actor).y + prestep * an.sin();
     let z: Fixed = state.world.p_mobj.mo(actor).z + 8 * FRACUNIT;
     let newmobj: MobjId = spawn_mobj(state, x, y, z, MobjType::Skull);
     let (new_x, new_y) = {

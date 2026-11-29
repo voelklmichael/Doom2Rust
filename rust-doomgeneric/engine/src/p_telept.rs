@@ -16,8 +16,6 @@ use crate::p_setup::LineId;
 use crate::s_sound::s_start_sound;
 use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 pub fn teleport(state: &mut GameState, line: LineId, side: i32, thing: MobjId) -> bool {
     if state
         .world
@@ -71,12 +69,12 @@ pub fn teleport(state: &mut GameState, line: LineId, side: i32, thing: MobjId) -
                         }
                         let fog = spawn_mobj(state, oldx, oldy, oldz, MobjType::Tfog);
                         s_start_sound(state, SoundOrigin::Mobj(fog), SfxName::Telept);
-                        let an = m_angle.fine();
+                        let an = m_angle;
                         let thing_z = state.world.p_mobj.mo(thing).z;
                         let fog = spawn_mobj(
                             state,
-                            m_x + 20 * fine_cosine(an),
-                            m_y + 20 * fine_sine(an),
+                            m_x + 20 * an.cos(),
+                            m_y + 20 * an.sin(),
                             thing_z,
                             MobjType::Tfog,
                         );

@@ -22,7 +22,6 @@ use crate::game_state::GameState;
 use crate::m_cheat::cht_check_cheat;
 use crate::m_cheat::CheatSeq;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -33,8 +32,6 @@ use crate::v_video::Screen;
 
 use crate::st_stuff::st_responder;
 
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::v_video::draw_patch;
 use crate::v_video::mark_rect;
@@ -506,8 +503,8 @@ static FINIT_HEIGHT: i32 = SCREENHEIGHT - 32;
 pub fn activate_new_scale(am_map: &mut AmMapState) {
     am_map.m_x += am_map.m_w / 2;
     am_map.m_y += am_map.m_h / 2;
-    am_map.m_w = fixed_mul(Fixed::from_int(am_map.f_w), am_map.scale_ftom);
-    am_map.m_h = fixed_mul(Fixed::from_int(am_map.f_h), am_map.scale_ftom);
+    am_map.m_w = Fixed::from_int(am_map.f_w) * am_map.scale_ftom;
+    am_map.m_h = Fixed::from_int(am_map.f_h) * am_map.scale_ftom;
     am_map.m_x -= am_map.m_w / 2;
     am_map.m_y -= am_map.m_h / 2;
     am_map.m_x2 = am_map.m_x + am_map.m_w;
@@ -608,14 +605,8 @@ pub fn am_init_variables(state: &mut GameState) {
     state.ui.am_map.m_paninc.x = state.ui.am_map.m_paninc.y;
     state.ui.am_map.ftom_zoommul = FRACUNIT;
     state.ui.am_map.mtof_zoommul = FRACUNIT;
-    state.ui.am_map.m_w = fixed_mul(
-        Fixed::from_int(state.ui.am_map.f_w),
-        state.ui.am_map.scale_ftom,
-    );
-    state.ui.am_map.m_h = fixed_mul(
-        Fixed::from_int(state.ui.am_map.f_h),
-        state.ui.am_map.scale_ftom,
-    );
+    state.ui.am_map.m_w = Fixed::from_int(state.ui.am_map.f_w) * state.ui.am_map.scale_ftom;
+    state.ui.am_map.m_h = Fixed::from_int(state.ui.am_map.f_h) * state.ui.am_map.scale_ftom;
     if state.game.g_game.playeringame[state.game.g_game.consoleplayer] {
         state.ui.am_map.plr = state.game.g_game.consoleplayer;
     } else {
@@ -725,25 +716,25 @@ fn automap_key_down(state: &mut GameState, ev: &Event) -> bool {
         if state.ui.am_map.followplayer {
             rc = false;
         } else {
-            state.ui.am_map.m_paninc.x = fixed_mul(Fixed::from_int(4), state.ui.am_map.scale_ftom);
+            state.ui.am_map.m_paninc.x = Fixed::from_int(4) * state.ui.am_map.scale_ftom;
         }
     } else if key == state.game.m_controls.key_map_west {
         if state.ui.am_map.followplayer {
             rc = false;
         } else {
-            state.ui.am_map.m_paninc.x = -fixed_mul(Fixed::from_int(4), state.ui.am_map.scale_ftom);
+            state.ui.am_map.m_paninc.x = -(Fixed::from_int(4) * state.ui.am_map.scale_ftom);
         }
     } else if key == state.game.m_controls.key_map_north {
         if state.ui.am_map.followplayer {
             rc = false;
         } else {
-            state.ui.am_map.m_paninc.y = fixed_mul(Fixed::from_int(4), state.ui.am_map.scale_ftom);
+            state.ui.am_map.m_paninc.y = Fixed::from_int(4) * state.ui.am_map.scale_ftom;
         }
     } else if key == state.game.m_controls.key_map_south {
         if state.ui.am_map.followplayer {
             rc = false;
         } else {
-            state.ui.am_map.m_paninc.y = -fixed_mul(Fixed::from_int(4), state.ui.am_map.scale_ftom);
+            state.ui.am_map.m_paninc.y = -(Fixed::from_int(4) * state.ui.am_map.scale_ftom);
         }
     } else if key == state.game.m_controls.key_map_zoomout {
         state.ui.am_map.mtof_zoommul = Fixed(M_ZOOMOUT);
@@ -846,7 +837,7 @@ pub fn am_responder(state: &mut GameState, ev: &Event) -> bool {
     rc
 }
 pub fn change_window_scale(am_map: &mut AmMapState) {
-    am_map.scale_mtof = fixed_mul(am_map.scale_mtof, am_map.mtof_zoommul);
+    am_map.scale_mtof *= am_map.mtof_zoommul;
     am_map.scale_ftom = fixed_div(FRACUNIT, am_map.scale_mtof);
     if am_map.scale_mtof < am_map.min_scale_mtof {
         min_out_window_scale(am_map);
@@ -861,14 +852,10 @@ pub fn do_follow_player(am_map: &mut AmMapState, g_game: &mut GGameState, p_mobj
     let plr_mo = p_mobj.mo(plr_mo_id);
     let (plr_x, plr_y) = (plr_mo.x, plr_mo.y);
     if am_map.f_oldloc.x != plr_x || am_map.f_oldloc.y != plr_y {
-        am_map.m_x = fixed_mul(
-            Fixed::from_int(fixed_mul(plr_x, am_map.scale_mtof).to_int()),
-            am_map.scale_ftom,
-        ) - am_map.m_w / 2;
-        am_map.m_y = fixed_mul(
-            Fixed::from_int(fixed_mul(plr_y, am_map.scale_mtof).to_int()),
-            am_map.scale_ftom,
-        ) - am_map.m_h / 2;
+        am_map.m_x = Fixed::from_int((plr_x * am_map.scale_mtof).to_int()) * am_map.scale_ftom
+            - am_map.m_w / 2;
+        am_map.m_y = Fixed::from_int((plr_y * am_map.scale_mtof).to_int()) * am_map.scale_ftom
+            - am_map.m_h / 2;
         am_map.m_x2 = am_map.m_x + am_map.m_w;
         am_map.m_y2 = am_map.m_y + am_map.m_h;
         am_map.f_oldloc.x = plr_x;
@@ -924,10 +911,10 @@ pub fn clip_mline(am_map: &AmMapState, ml: &MLine, fl: &mut FLine) -> bool {
     if outcode1.intersects(outcode2) {
         return false;
     }
-    fl.a.x = am_map.f_x + fixed_mul(ml.a.x - am_map.m_x, am_map.scale_mtof).to_int();
-    fl.a.y = am_map.f_y + (am_map.f_h - fixed_mul(ml.a.y - am_map.m_y, am_map.scale_mtof).to_int());
-    fl.b.x = am_map.f_x + fixed_mul(ml.b.x - am_map.m_x, am_map.scale_mtof).to_int();
-    fl.b.y = am_map.f_y + (am_map.f_h - fixed_mul(ml.b.y - am_map.m_y, am_map.scale_mtof).to_int());
+    fl.a.x = am_map.f_x + ((ml.a.x - am_map.m_x) * am_map.scale_mtof).to_int();
+    fl.a.y = am_map.f_y + (am_map.f_h - ((ml.a.y - am_map.m_y) * am_map.scale_mtof).to_int());
+    fl.b.x = am_map.f_x + ((ml.b.x - am_map.m_x) * am_map.scale_mtof).to_int();
+    fl.b.y = am_map.f_y + (am_map.f_h - ((ml.b.y - am_map.m_y) * am_map.scale_mtof).to_int());
     outcode1 = Outcode::of_screen_point(fl.a, am_map.f_w, am_map.f_h);
     outcode2 = Outcode::of_screen_point(fl.b, am_map.f_w, am_map.f_h);
     if outcode1.intersects(outcode2) {
@@ -1176,8 +1163,8 @@ pub fn draw_walls(state: &mut GameState) {
     }
 }
 pub fn am_rotate(x: &mut Fixed, y: &mut Fixed, a: Angle) {
-    let tmpx: Fixed = fixed_mul(*x, fine_cosine(a.fine())) - fixed_mul(*y, fine_sine(a.fine()));
-    *y = fixed_mul(*x, fine_sine(a.fine())) + fixed_mul(*y, fine_cosine(a.fine()));
+    let tmpx: Fixed = *x * a.cos() - *y * a.sin();
+    *y = *x * a.sin() + *y * a.cos();
     *x = tmpx;
 }
 pub fn draw_line_character(
@@ -1203,8 +1190,8 @@ pub fn draw_line_character(
         l.a.x = line.a.x;
         l.a.y = line.a.y;
         if scale != Fixed::ZERO {
-            l.a.x = fixed_mul(scale, l.a.x);
-            l.a.y = fixed_mul(scale, l.a.y);
+            l.a.x = scale * l.a.x;
+            l.a.y = scale * l.a.y;
         }
         if angle != Angle::ZERO {
             am_rotate(&mut l.a.x, &mut l.a.y, angle);
@@ -1214,8 +1201,8 @@ pub fn draw_line_character(
         l.b.x = line.b.x;
         l.b.y = line.b.y;
         if scale != Fixed::ZERO {
-            l.b.x = fixed_mul(scale, l.b.x);
-            l.b.y = fixed_mul(scale, l.b.y);
+            l.b.x = scale * l.b.x;
+            l.b.y = scale * l.b.y;
         }
         if angle != Angle::ZERO {
             am_rotate(&mut l.b.x, &mut l.b.y, angle);
@@ -1308,18 +1295,14 @@ pub fn draw_marks(state: &mut GameState) {
             let w: i32 = 5;
             let h: i32 = 6;
             let fx: i32 = state.ui.am_map.f_x
-                + fixed_mul(
-                    state.ui.am_map.markpoints[i].x - state.ui.am_map.m_x,
-                    state.ui.am_map.scale_mtof,
-                )
-                .to_int();
+                + ((state.ui.am_map.markpoints[i].x - state.ui.am_map.m_x)
+                    * state.ui.am_map.scale_mtof)
+                    .to_int();
             let fy: i32 = state.ui.am_map.f_y
                 + (state.ui.am_map.f_h
-                    - fixed_mul(
-                        state.ui.am_map.markpoints[i].y - state.ui.am_map.m_y,
-                        state.ui.am_map.scale_mtof,
-                    )
-                    .to_int());
+                    - ((state.ui.am_map.markpoints[i].y - state.ui.am_map.m_y)
+                        * state.ui.am_map.scale_mtof)
+                        .to_int());
             if fx >= state.ui.am_map.f_x
                 && fx <= state.ui.am_map.f_w - w
                 && fy >= state.ui.am_map.f_y

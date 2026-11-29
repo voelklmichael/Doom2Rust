@@ -15,7 +15,6 @@ use alloc::boxed::Box;
 use alloc::vec::Vec;
 
 use crate::info::StateId;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACUNIT;
 use crate::m_fixed::INT_MAX;
@@ -53,8 +52,6 @@ use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
 use crate::st_stuff::st_start;
 
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::tables::ANG45;
 
@@ -1745,8 +1742,8 @@ fn apply_friction(state: &mut GameState, mo: MobjId, player: Option<PlayerId>) {
         m.momy = Fixed::ZERO;
     } else {
         let m = state.world.p_mobj.mo_mut(mo);
-        m.momx = fixed_mul(m.momx, Fixed(FRICTION));
-        m.momy = fixed_mul(m.momy, Fixed(FRICTION));
+        m.momx *= Fixed(FRICTION);
+        m.momy *= Fixed(FRICTION);
     }
 }
 
@@ -2637,12 +2634,11 @@ pub fn spawn_missile(
         );
     }
     state.world.p_mobj.mo_mut(th).angle = an;
-    let an = an.fine();
     let speed = state.assets.info.mobjinfo_mut(th_type).speed;
     {
         let t = state.world.p_mobj.mo_mut(th);
-        t.momx = fixed_mul(Fixed(speed), fine_cosine(an));
-        t.momy = fixed_mul(Fixed(speed), fine_sine(an));
+        t.momx = Fixed(speed) * an.cos();
+        t.momy = Fixed(speed) * an.sin();
     }
     let mut dist: Fixed = aprox_distance(dx - sx, dy - sy);
     dist /= speed;
@@ -2684,9 +2680,9 @@ pub fn spawn_player_missile(state: &mut GameState, source: MobjId, kind: MobjTyp
         let t = state.world.p_mobj.mo_mut(th);
         t.target = Some(source);
         t.angle = an;
-        t.momx = fixed_mul(Fixed(speed), fine_cosine(an.fine()));
-        t.momy = fixed_mul(Fixed(speed), fine_sine(an.fine()));
-        t.momz = fixed_mul(Fixed(speed), slope);
+        t.momx = Fixed(speed) * an.cos();
+        t.momy = Fixed(speed) * an.sin();
+        t.momz = Fixed(speed) * slope;
     }
     check_missile_spawn(state, th);
 }

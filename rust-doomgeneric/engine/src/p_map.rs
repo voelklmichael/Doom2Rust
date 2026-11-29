@@ -5,7 +5,6 @@ use crate::index::ToIndex;
 use crate::m_bbox::BBox;
 use crate::m_bbox::BoxIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::m_fixed::FRACUNIT;
@@ -56,8 +55,6 @@ use crate::r_main::point_to_angle2;
 use crate::s_sound::s_start_sound;
 use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::tables::ANG180;
 
@@ -637,12 +634,10 @@ pub fn hit_slide_line(
     if deltaangle > ANG180 {
         deltaangle += ANG180;
     }
-    let lineangle = lineangle.fine();
-    let deltaangle = deltaangle.fine();
     let movelen: Fixed = aprox_distance(p_map.tmxmove, p_map.tmymove);
-    let newlen: Fixed = fixed_mul(movelen, fine_cosine(deltaangle));
-    p_map.tmxmove = fixed_mul(newlen, fine_cosine(lineangle));
-    p_map.tmymove = fixed_mul(newlen, fine_sine(lineangle));
+    let newlen: Fixed = movelen * deltaangle.cos();
+    p_map.tmxmove = newlen * lineangle.cos();
+    p_map.tmymove = newlen * lineangle.sin();
 }
 pub fn slide_traverse(state: &mut GameState, intercept: Intercept) -> bool {
     let li: LineId = match intercept.target {
@@ -748,8 +743,8 @@ pub fn slide_move(state: &mut GameState, mo: MobjId) {
         }
         state.world.p_map.bestslidefrac -= Fixed(0x800);
         if state.world.p_map.bestslidefrac > Fixed::ZERO {
-            let newx = fixed_mul(momx, state.world.p_map.bestslidefrac);
-            let newy = fixed_mul(momy, state.world.p_map.bestslidefrac);
+            let newx = momx * state.world.p_map.bestslidefrac;
+            let newy = momy * state.world.p_map.bestslidefrac;
             if !try_move(state, mo, mx + newx, my + newy) {
                 break;
             }
@@ -762,8 +757,8 @@ pub fn slide_move(state: &mut GameState, mo: MobjId) {
         if state.world.p_map.bestslidefrac <= Fixed::ZERO {
             return;
         }
-        state.world.p_map.tmxmove = fixed_mul(momx, state.world.p_map.bestslidefrac);
-        state.world.p_map.tmymove = fixed_mul(momy, state.world.p_map.bestslidefrac);
+        state.world.p_map.tmxmove = momx * state.world.p_map.bestslidefrac;
+        state.world.p_map.tmymove = momy * state.world.p_map.bestslidefrac;
         let bestslideline = state.world.p_map.bestslideline;
         hit_slide_line(
             &mut state.world.p_map,
@@ -808,7 +803,7 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
         if state.world.p_maputl.openbottom >= state.world.p_maputl.opentop {
             return false;
         }
-        let dist: Fixed = fixed_mul(state.world.p_map.attackrange, intercept.frac);
+        let dist: Fixed = state.world.p_map.attackrange * intercept.frac;
         let front = liv.front_sector();
         if liv.backsector.is_none_or(|back| {
             state.world.p_setup.sector(front).floorheight
@@ -855,7 +850,7 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
     {
         return true;
     }
-    let dist: Fixed = fixed_mul(state.world.p_map.attackrange, intercept.frac);
+    let dist: Fixed = state.world.p_map.attackrange * intercept.frac;
     let mut thingtopslope: Fixed = fixed_div(
         state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height - state.world.p_map.shootz,
         dist,
@@ -882,13 +877,10 @@ pub fn aim_traverse(state: &mut GameState, intercept: Intercept) -> bool {
 fn shot_point(state: &GameState, intercept: Intercept, back_off: Fixed) -> (Fixed, Fixed, Fixed) {
     let frac: Fixed = intercept.frac - fixed_div(back_off, state.world.p_map.attackrange);
     let trace = &state.world.p_maputl.trace;
-    let x = trace.x + fixed_mul(trace.dx, frac);
-    let y = trace.y + fixed_mul(trace.dy, frac);
+    let x = trace.x + trace.dx * frac;
+    let y = trace.y + trace.dy * frac;
     let z = state.world.p_map.shootz
-        + fixed_mul(
-            state.world.p_map.aimslope,
-            fixed_mul(frac, state.world.p_map.attackrange),
-        );
+        + state.world.p_map.aimslope * (frac * state.world.p_map.attackrange);
     (x, y, z)
 }
 
@@ -906,7 +898,7 @@ fn shoot_line(state: &mut GameState, shootthing: MobjId, li: LineId, intercept: 
         .contains(LineFlags::TWOSIDED)
     {
         line_opening(&mut state.world.p_maputl, &mut state.world.p_setup, li);
-        let dist = fixed_mul(state.world.p_map.attackrange, intercept.frac);
+        let dist = state.world.p_map.attackrange * intercept.frac;
         // A missing back side (emulated) leaves both openings to check.
         let (check_floor, check_ceiling) = match state.world.p_setup.line(li).backsector {
             None => (true, true),
@@ -984,7 +976,7 @@ fn shoot_thing(state: &mut GameState, shootthing: MobjId, intercept: Intercept) 
     {
         return true;
     }
-    let dist: Fixed = fixed_mul(state.world.p_map.attackrange, intercept.frac);
+    let dist: Fixed = state.world.p_map.attackrange * intercept.frac;
     let thingtopslope: Fixed = fixed_div(
         state.world.p_mobj.mo(th).z + state.world.p_mobj.mo(th).height - state.world.p_map.shootz,
         dist,
@@ -1030,14 +1022,13 @@ pub fn aim_line_attack(
     distance: Fixed,
 ) -> Fixed {
     let t1 = subst_null_mobj(&mut state.world.p_mobj, t1);
-    let angle = angle.fine();
     let (x1, y1, z1, height1) = {
         let m = state.world.p_mobj.mo(t1);
         (m.x, m.y, m.z, m.height)
     };
     state.world.p_map.shootthing = Some(t1);
-    let x2 = x1 + (distance >> FRACBITS) * (fine_cosine(angle)).to_bits();
-    let y2 = y1 + (distance >> FRACBITS) * (fine_sine(angle)).to_bits();
+    let x2 = x1 + (distance >> FRACBITS) * (angle.cos()).to_bits();
+    let y2 = y1 + (distance >> FRACBITS) * (angle.sin()).to_bits();
     state.world.p_map.shootz = z1 + (height1 >> 1) + 8 * FRACUNIT;
     state.world.p_sight.topslope = 100 * FRACUNIT / 160;
     state.world.p_sight.bottomslope = -100 * FRACUNIT / 160;
@@ -1065,15 +1056,14 @@ pub fn line_attack(
     slope: Fixed,
     damage: i32,
 ) {
-    let angle = angle.fine();
     let (x1, y1, z1, height1) = {
         let m = state.world.p_mobj.mo(t1);
         (m.x, m.y, m.z, m.height)
     };
     state.world.p_map.shootthing = Some(t1);
     state.world.p_map.la_damage = damage;
-    let x2 = x1 + (distance >> FRACBITS) * (fine_cosine(angle)).to_bits();
-    let y2 = y1 + (distance >> FRACBITS) * (fine_sine(angle)).to_bits();
+    let x2 = x1 + (distance >> FRACBITS) * (angle.cos()).to_bits();
+    let y2 = y1 + (distance >> FRACBITS) * (angle.sin()).to_bits();
     state.world.p_map.shootz = z1 + (height1 >> 1) + 8 * FRACUNIT;
     state.world.p_map.attackrange = distance;
     state.world.p_map.aimslope = slope;
@@ -1118,10 +1108,10 @@ pub fn use_lines(state: &mut GameState, player: PlayerId) {
     let player_mo = player_mo.expect("the player using a line has a body");
     let (angle, x1, y1) = {
         let m = state.world.p_mobj.mo(player_mo);
-        (m.angle.fine() as i32, m.x, m.y)
+        (m.angle, m.x, m.y)
     };
-    let x2 = x1 + (USERANGE >> FRACBITS) * fine_cosine(angle.idx()).to_bits();
-    let y2 = y1 + (USERANGE >> FRACBITS) * fine_sine(angle.idx()).to_bits();
+    let x2 = x1 + (USERANGE >> FRACBITS) * angle.cos().to_bits();
+    let y2 = y1 + (USERANGE >> FRACBITS) * angle.sin().to_bits();
     path_traverse(state, x1, y1, x2, y2, PT_ADDLINES, use_traverse);
 }
 pub fn pit_radius_attack(state: &mut GameState, thing_id: MobjId) -> bool {

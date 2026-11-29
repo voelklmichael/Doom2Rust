@@ -16,7 +16,6 @@ use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::i_system::tactile;
 use crate::info::StateId;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACUNIT;
 use crate::m_random::p_random;
@@ -35,8 +34,6 @@ use crate::r_main::point_to_angle2;
 use crate::s_sound::s_start_sound;
 use crate::s_sound::SoundOrigin;
 use crate::sounds::SfxName;
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::Angle;
 use crate::tables::ANG180;
 
@@ -604,10 +601,9 @@ fn knock_back(
                 ang += ANG180;
                 thrust *= 4;
             }
-            let ang = ang.fine();
             let t = state.world.p_mobj.mo_mut(target);
-            t.momx += fixed_mul(thrust, fine_cosine(ang));
-            t.momy += fixed_mul(thrust, fine_sine(ang));
+            t.momx += thrust * ang.cos();
+            t.momy += thrust * ang.sin();
         }
     }
 }

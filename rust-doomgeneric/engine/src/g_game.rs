@@ -100,9 +100,8 @@ use crate::st_stuff::st_responder;
 use crate::st_stuff::st_ticker;
 use crate::statdump::stat_copy;
 
-use crate::tables::fine_cosine;
-use crate::tables::fine_sine;
 use crate::tables::fine_tangent;
+use crate::tables::Angle;
 use crate::tables::ANG45;
 use crate::v_video::v_screen_shot;
 use crate::w_wad::{
@@ -1123,9 +1122,12 @@ pub fn check_spot(state: &mut GameState, playernum: PlayerId, mthing: &MapThing)
     let (xa, ya): (Fixed, Fixed) = match an {
         4096 => (fine_tangent(2048), fine_tangent(0)),
         5120 => (fine_tangent(3072), fine_tangent(1024)),
-        6144 => (fine_sine(0), fine_tangent(2048)),
-        7168 => (fine_sine(1024), fine_tangent(3072)),
-        0 | 1024 | 2048 | 3072 => (fine_cosine(an.idx()), fine_sine(an.idx())),
+        6144 => (Angle::from_fine(0).sin(), fine_tangent(2048)),
+        7168 => (Angle::from_fine(1024).sin(), fine_tangent(3072)),
+        0 | 1024 | 2048 | 3072 => (
+            Angle::from_fine(an.idx()).cos(),
+            Angle::from_fine(an.idx()).sin(),
+        ),
         _ => error(&format!("G_CheckSpot: unexpected angle {an}\n")),
     };
     let floorheight = state

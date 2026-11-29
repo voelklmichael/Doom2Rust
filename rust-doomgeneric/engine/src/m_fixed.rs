@@ -9,9 +9,12 @@ pub const INT_MIN: i32 = i32::MIN;
 
 /// A 16.16 fixed-point number (`fixed_t` in the original).
 ///
-/// Addition, subtraction and negation work on two `Fixed` values, and scaling by a plain integer
-/// uses `*` and `/`. Multiplying or dividing two `Fixed` values is deliberately NOT an operator:
-/// use [`fixed_mul`] / [`fixed_div`], so the shift is always visible at the call site.
+/// Addition, subtraction, negation and multiplication work on two `Fixed` values, and scaling by a
+/// plain integer uses `*` and `/`. Fixed-point multiplication rounds towards negative infinity, so
+/// it is not associative: `a * (b * c)` and `(a * b) * c` can differ in the last bit.
+///
+/// Dividing two `Fixed` values is [`fixed_div`] (it saturates on overflow); `Fixed / Fixed` is the
+/// truncating integer quotient.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
 pub struct Fixed(pub i32);
@@ -95,6 +98,23 @@ impl SubAssign for Fixed {
     #[inline(always)]
     fn sub_assign(&mut self, rhs: Self) {
         self.0 -= rhs.0;
+    }
+}
+
+/// Fixed-point multiplication (`FixedMul` in the original): the 64-bit product, shifted back down
+/// by [`FRACBITS`].
+impl Mul for Fixed {
+    type Output = Self;
+    #[inline(always)]
+    fn mul(self, rhs: Self) -> Self {
+        Self(((i64::from(self.0) * i64::from(rhs.0)) >> FRACBITS) as i32)
+    }
+}
+
+impl MulAssign for Fixed {
+    #[inline(always)]
+    fn mul_assign(&mut self, rhs: Self) {
+        *self = *self * rhs;
     }
 }
 
@@ -200,11 +220,6 @@ impl BitAnd<i32> for Fixed {
     }
 }
 
-#[inline(always)]
-pub fn fixed_mul(a: Fixed, b: Fixed) -> Fixed {
-    Fixed(((i64::from(a.0) * i64::from(b.0)) >> FRACBITS) as i32)
-}
-
 pub fn fixed_div(a: Fixed, b: Fixed) -> Fixed {
     if a.0.abs() >> 14 >= b.0.abs() {
         if a.0 ^ b.0 < 0 {
@@ -243,10 +258,10 @@ mod tests {
     }
 
     #[test]
-    fn fixed_mul_and_div_keep_sixteen_fraction_bits() {
+    fn multiplication_and_fixed_div_keep_sixteen_fraction_bits() {
         let half = FRACUNIT / 2;
-        assert_eq!(fixed_mul(half, half), FRACUNIT / 4);
-        assert_eq!(fixed_mul(Fixed::from_int(-3), half), Fixed(-0x18000));
+        assert_eq!(half * half, FRACUNIT / 4);
+        assert_eq!(Fixed::from_int(-3) * half, Fixed(-0x18000));
         assert_eq!(fixed_div(FRACUNIT, Fixed::from_int(4)), FRACUNIT / 4);
         assert_eq!(
             fixed_div(Fixed::from_int(-6), Fixed::from_int(3)),

@@ -25,6 +25,26 @@ impl Angle {
     pub const fn fine(self) -> usize {
         (self.0 >> ANGLETOFINESHIFT) as usize
     }
+
+    /// The angle at index `i` of the fine tables: the inverse of [`Angle::fine`] for `i` below
+    /// [`FINEANGLES`].
+    #[inline(always)]
+    pub const fn from_fine(i: usize) -> Self {
+        Self((i as u32) << ANGLETOFINESHIFT)
+    }
+
+    /// The sine, looked up in the fine table (`finesine[angle >> ANGLETOFINESHIFT]`).
+    #[inline(always)]
+    pub fn sin(self) -> Fixed {
+        Fixed(FINESINE[self.fine()])
+    }
+
+    /// The cosine, looked up in the fine table (`finecosine[angle >> ANGLETOFINESHIFT]`, the sine
+    /// table shifted by a quarter turn).
+    #[inline(always)]
+    pub fn cos(self) -> Fixed {
+        Fixed(FINESINE[(FINEANGLES / 4) as usize + self.fine()])
+    }
 }
 
 impl core::ops::Add for Angle {
@@ -1244,16 +1264,6 @@ static FINESINE: [i32; 10240] = [
     65528, 65529, 65530, 65530, 65531, 65531, 65532, 65532, 65533, 65533, 65534, 65534, 65534,
     65535, 65535, 65535, 65535, 65535, 65535, 65535,
 ];
-/// `FINESINE[i]`: the sine of the fine angle `i` (see [`Angle::fine`]).
-#[inline(always)]
-pub fn fine_sine(i: usize) -> Fixed {
-    Fixed(FINESINE[i])
-}
-/// `FINECOSINE[i]`: the cosine of the fine angle `i` (the sine table shifted by a quarter turn).
-#[inline(always)]
-pub fn fine_cosine(i: usize) -> Fixed {
-    Fixed(FINESINE[(FINEANGLES / 4) as usize + i])
-}
 /// `FINETANGENT[i]`: the tangent of the fine angle `i - FINEANGLES / 4`.
 #[inline(always)]
 pub fn fine_tangent(i: usize) -> Fixed {

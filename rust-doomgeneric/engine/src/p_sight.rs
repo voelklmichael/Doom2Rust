@@ -2,7 +2,6 @@ use crate::game_state::GameState;
 use crate::i_system::error;
 use crate::index::ToIndex;
 use crate::m_fixed::fixed_div;
-use crate::m_fixed::fixed_mul;
 use crate::m_fixed::Fixed;
 use crate::m_fixed::FRACBITS;
 use crate::p_maputl::DivLine;
@@ -74,11 +73,11 @@ pub fn divline_side(x: Fixed, y: Fixed, node: &DivLine) -> i32 {
     1
 }
 pub fn intercept_vector2(v2: &DivLine, v1: &DivLine) -> Fixed {
-    let den = fixed_mul(v1.dy >> 8, v2.dx) - fixed_mul(v1.dx >> 8, v2.dy);
+    let den = (v1.dy >> 8) * v2.dx - (v1.dx >> 8) * v2.dy;
     if den == Fixed::ZERO {
         return Fixed::ZERO;
     }
-    let num = fixed_mul((v1.x - v2.x) >> 8, v1.dy) + fixed_mul((v2.y - v1.y) >> 8, v1.dx);
+    let num = ((v1.x - v2.x) >> 8) * v1.dy + ((v2.y - v1.y) >> 8) * v1.dx;
     fixed_div(num, den)
 }
 pub fn cross_subsector(p_setup: &mut PSetupState, p_sight: &mut PSightState, num: i32) -> bool {
