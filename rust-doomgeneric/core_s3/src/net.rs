@@ -9,6 +9,7 @@
 //! connection and the web controller (`web`) both feed the same queue.
 
 use crate::{lagprobe, web};
+use core::cell::RefCell;
 use core_s3_dhcp::{Server as DhcpServer, CLIENT_PORT, MAX_CLIENTS, REPLY_LEN, SERVER_PORT};
 use core_s3_protocol::{HeldKeys, KeyEvent, DEFAULT_PORT};
 use embassy_executor::Spawner;
@@ -17,12 +18,17 @@ use embassy_net::{
     udp::{PacketMetadata, UdpSocket},
     Config as NetConfig, Ipv4Address, Ipv4Cidr, Runner, Stack, StackResources, StaticConfigV4,
 };
-use embassy_sync::{blocking_mutex::raw::CriticalSectionRawMutex, channel::Channel};
+use embassy_sync::{
+    blocking_mutex::{raw::CriticalSectionRawMutex, Mutex},
+    channel::Channel,
+};
 use embassy_time::{Duration, Timer};
 use esp_hal::{peripherals::WIFI, rng::Rng};
 use esp_println::println;
 use esp_radio::wifi::{
-    ap::AccessPointConfig, sta::StationConfig, Config, ControllerConfig, Interface, WifiController,
+    ap::{self, AccessPointConfig},
+    sta::StationConfig,
+    Config, ControllerConfig, Interface, WifiController,
 };
 use static_cell::StaticCell;
 
@@ -32,6 +38,11 @@ const WIFI_PASSWORD: &str = env!("WIFI_PASSWORD");
 /// The board's own network, used when there are no credentials: open, at this address.
 const AP_SSID: &str = "CoreS3-DOOM";
 const AP_ADDRESS: Ipv4Address = Ipv4Address::new(192, 168, 4, 1);
+
+/// The address pool of the board's own network: the DHCP server task hands addresses out, and the
+/// access point task frees the address of every device that leaves the network.
+static DHCP: Mutex<CriticalSectionRawMutex, RefCell<DhcpServer>> =
+    Mutex::new(RefCell::new(DhcpServer::new(AP_ADDRESS.octets())));
 
 /// Where the controller connects, and what it has to do to get there.
 pub struct Network {
@@ -171,7 +182,8 @@ pub fn start(spawner: Spawner, wifi: WIFI<'static>) -> Network {
     }
 }
 
-/// Keeps the access point up (it stops when the controller is dropped) and logs who joins.
+/// Keeps the access point up (it stops when the controller is dropped), logs who joins and leaves,
+/// and gives the address of whoever leaves back to the pool.
 #[embassy_executor::task]
 async fn access_point_task(controller: WifiController<'static>) {
     loop {
@@ -179,7 +191,14 @@ async fn access_point_task(controller: WifiController<'static>) {
             .wait_for_access_point_connected_event_async()
             .await
         {
-            Ok(event) => println!("wifi: {event:?}"),
+            Ok(event) => {
+                println!("wifi: {event:?}");
+                if let ap::EventInfo::Disconnected(info) = event {
+                    if DHCP.lock(|server| server.borrow_mut().release(info.mac)) {
+                        println!("dhcp: freed the address of {:02x?}", info.mac);
+                    }
+                }
+            }
             Err(err) => {
                 println!("wifi: access point event error: {err:?}");
                 Timer::after(Duration::from_secs(1)).await;
@@ -204,14 +223,15 @@ async fn dhcp_server(stack: Stack<'static>) {
     );
     socket.bind(SERVER_PORT).expect("bind the DHCP server port");
 
-    let mut server = DhcpServer::new(AP_ADDRESS.octets());
     let mut request = [0u8; 576];
     let mut reply = [0u8; REPLY_LEN];
     loop {
         let Ok((length, _)) = socket.recv_from(&mut request).await else {
             continue;
         };
-        let Some(reply_length) = server.handle(&request[..length], &mut reply) else {
+        let Some(reply_length) =
+            DHCP.lock(|server| server.borrow_mut().handle(&request[..length], &mut reply))
+        else {
             continue;
         };
         // The client has no address yet, so the answer goes to everyone.
