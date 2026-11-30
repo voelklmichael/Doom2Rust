@@ -3,7 +3,10 @@
 //! feeds it one received datagram at a time and broadcasts whatever it returns.
 //!
 //! It hands out `/24` addresses from the server's own subnet, starting right after the server's
-//! address, one per client MAC. It offers no gateway and no DNS server on purpose: the network
+//! address, one per client MAC. An address comes free again when its client says it is leaving
+//! (DHCPRELEASE), when the firmware reports that the client left the network ([`Server::release`]),
+//! or, as a last resort when every address is taken, when a new client needs one: then the client
+//! that was heard from longest ago loses its address. It offers no gateway and no DNS server on purpose: the network
 //! only carries the controller connection, and a client should not route anything else over it.
 
 #![no_std]
@@ -41,12 +44,23 @@ const OFFER: u8 = 2;
 const REQUEST: u8 = 3;
 const ACK: u8 = 5;
 const NAK: u8 = 6;
+const RELEASE: u8 = 7;
 
 type Mac = [u8; 6];
 
 pub struct Server {
     address: [u8; 4],
-    clients: [Option<Mac>; MAX_CLIENTS],
+    clients: [Option<Client>; MAX_CLIENTS],
+    /// Counts the requests that touched a client, so the one heard from longest ago can be found.
+    clock: u32,
+}
+
+/// A client holding an address: the address is the slot's index, see [`Server::address_for`].
+#[derive(Clone, Copy)]
+struct Client {
+    mac: Mac,
+    /// The server's `clock` when this client was last heard from.
+    last_seen: u32,
 }
 
 impl Server {
@@ -55,7 +69,26 @@ impl Server {
         Self {
             address,
             clients: [None; MAX_CLIENTS],
+            clock: 0,
         }
+    }
+
+    /// Frees the address of the client with this MAC, if it has one: call it when the client left
+    /// the network. Returns whether there was an address to free.
+    pub fn release(&mut self, mac: Mac) -> bool {
+        match self.slot_of(mac) {
+            Some(slot) => {
+                self.clients[slot] = None;
+                true
+            }
+            None => false,
+        }
+    }
+
+    fn slot_of(&self, mac: Mac) -> Option<usize> {
+        self.clients
+            .iter()
+            .position(|client| client.is_some_and(|client| client.mac == mac))
     }
 
     /// Handles one datagram received on [`SERVER_PORT`]. Returns how many bytes of `reply` to
@@ -73,7 +106,7 @@ impl Server {
         let options = Options::parse(&request[FIRST_OPTION..]);
         match options.message_type? {
             DISCOVER => {
-                let address = self.address_for(mac)?;
+                let address = self.address_for(mac);
                 Some(self.reply(request, reply, OFFER, address))
             }
             REQUEST => {
@@ -84,31 +117,52 @@ impl Server {
                 let asked = options
                     .requested_address
                     .unwrap_or_else(|| request[12..16].try_into().unwrap_or_default());
-                match self.address_for(mac) {
-                    Some(address) if address == asked => {
-                        Some(self.reply(request, reply, ACK, address))
-                    }
-                    _ => Some(self.reply(request, reply, NAK, [0; 4])),
+                let address = self.address_for(mac);
+                if address == asked {
+                    Some(self.reply(request, reply, ACK, address))
+                } else {
+                    Some(self.reply(request, reply, NAK, [0; 4]))
                 }
+            }
+            RELEASE => {
+                if options.server_id.is_none_or(|id| id == self.address) {
+                    self.release(mac);
+                }
+                None
             }
             _ => None,
         }
     }
 
-    /// The address this client has, giving it the next free one if it has none. `None` when the
-    /// pool is full.
-    fn address_for(&mut self, mac: Mac) -> Option<[u8; 4]> {
-        let index = match self.clients.iter().position(|client| *client == Some(mac)) {
+    /// The address this client has, giving it the first free one if it has none. With every
+    /// address taken, the client heard from longest ago gives its address up.
+    fn address_for(&mut self, mac: Mac) -> [u8; 4] {
+        self.clock = self.clock.wrapping_add(1);
+        let index = match self.slot_of(mac) {
             Some(index) => index,
-            None => {
-                let free = self.clients.iter().position(Option::is_none)?;
-                self.clients[free] = Some(mac);
-                free
-            }
+            None => self
+                .clients
+                .iter()
+                .position(Option::is_none)
+                .unwrap_or_else(|| self.longest_silent()),
         };
+        self.clients[index] = Some(Client {
+            mac,
+            last_seen: self.clock,
+        });
         let mut address = self.address;
         address[3] = address[3].wrapping_add(1 + index as u8);
-        Some(address)
+        address
+    }
+
+    /// The slot of the client heard from longest ago (only called when every slot is taken).
+    fn longest_silent(&self) -> usize {
+        let clock = self.clock;
+        (0..MAX_CLIENTS)
+            .max_by_key(|&slot| {
+                self.clients[slot].map_or(u32::MAX, |client| clock.wrapping_sub(client.last_seen))
+            })
+            .unwrap_or(0)
     }
 
     fn reply(
@@ -352,21 +406,68 @@ mod tests {
         assert!(reply.is_none());
     }
 
+    fn discover(server: &mut Server, mac: Mac) -> [u8; 4] {
+        your_address(&ask(server, mac, DISCOVER, &[]).unwrap())
+    }
+
     #[test]
-    fn a_full_pool_stops_answering_new_clients() {
+    fn a_full_pool_takes_the_address_of_the_client_heard_from_longest_ago() {
         let mut server = Server::new(SERVER);
         for n in 0..MAX_CLIENTS as u8 {
-            assert!(ask(&mut server, [0, 0, 0, 0, 0, n], DISCOVER, &[]).is_some());
+            discover(&mut server, [0, 0, 0, 0, 0, n]);
         }
-        assert!(ask(&mut server, [0, 0, 0, 0, 0, 99], DISCOVER, &[]).is_none());
-        // Someone who already has an address still gets it.
-        assert!(ask(&mut server, [0, 0, 0, 0, 0, 0], DISCOVER, &[]).is_some());
+        // Client 0 renews, so client 1 (at .3) is now the one heard from longest ago.
+        assert_eq!(discover(&mut server, [0, 0, 0, 0, 0, 0]), [192, 168, 4, 2]);
+        assert_eq!(discover(&mut server, [0, 0, 0, 0, 0, 99]), [192, 168, 4, 3]);
+        // Client 0 keeps its address; client 1 gets the next one that is longest silent (.4).
+        assert_eq!(discover(&mut server, [0, 0, 0, 0, 0, 0]), [192, 168, 4, 2]);
+        assert_eq!(discover(&mut server, [0, 0, 0, 0, 0, 1]), [192, 168, 4, 4]);
+    }
+
+    #[test]
+    fn released_addresses_go_to_new_clients() {
+        let mut server = Server::new(SERVER);
+        for n in 0..MAX_CLIENTS as u8 {
+            discover(&mut server, [0, 0, 0, 0, 0, n]);
+        }
+        assert!(server.release([0, 0, 0, 0, 0, 2]));
+        assert!(!server.release([0, 0, 0, 0, 0, 2]), "already free");
+        assert!(!server.release([0, 0, 0, 0, 0, 99]), "never had one");
+        assert_eq!(discover(&mut server, [0, 0, 0, 0, 0, 99]), [192, 168, 4, 4]);
+        // Nobody else lost an address.
+        for n in [0u8, 1, 3] {
+            assert_eq!(
+                discover(&mut server, [0, 0, 0, 0, 0, n]),
+                [192, 168, 4, 2 + n]
+            );
+        }
+    }
+
+    #[test]
+    fn a_dhcp_release_frees_the_address_without_an_answer() {
+        let mut server = Server::new(SERVER);
+        let other: Mac = [0xaa, 0xbb, 0xcc, 0x00, 0x00, 0x02];
+        discover(&mut server, LAPTOP);
+        assert!(ask(&mut server, LAPTOP, RELEASE, &[(OPT_SERVER_ID, &SERVER)]).is_none());
+        assert_eq!(discover(&mut server, other), [192, 168, 4, 2]);
+    }
+
+    #[test]
+    fn a_dhcp_release_for_another_server_is_ignored() {
+        let mut server = Server::new(SERVER);
+        discover(&mut server, LAPTOP);
+        ask(
+            &mut server,
+            LAPTOP,
+            RELEASE,
+            &[(OPT_SERVER_ID, &[10, 0, 0, 1])],
+        );
+        assert!(server.release(LAPTOP), "the address was still taken");
     }
 
     #[test]
     fn other_message_types_and_junk_get_no_answer() {
         let mut server = Server::new(SERVER);
-        assert!(ask(&mut server, LAPTOP, 7, &[]).is_none(), "release");
         assert!(ask(&mut server, LAPTOP, 8, &[]).is_none(), "inform");
 
         let mut reply = [0u8; REPLY_LEN];
