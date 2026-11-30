@@ -238,25 +238,25 @@ pub fn check_missile_range(state: &mut GameState, actor: MobjId) -> bool {
         dist -= 128 * FRACUNIT;
     }
     dist >>= 16;
-    if actor_type as u32 == (MobjType::Vile as i32).cast_unsigned() && dist > Fixed(14 * 64) {
+    if actor_type == MobjType::Vile && dist > Fixed(14 * 64) {
         return false;
     }
-    if actor_type as u32 == (MobjType::Undead as i32).cast_unsigned() {
+    if actor_type == MobjType::Undead {
         if dist < Fixed(196) {
             return false;
         }
         dist >>= 1;
     }
-    if actor_type as u32 == (MobjType::Cyborg as i32).cast_unsigned()
-        || actor_type as u32 == (MobjType::Spider as i32).cast_unsigned()
-        || actor_type as u32 == (MobjType::Skull as i32).cast_unsigned()
+    if actor_type == MobjType::Cyborg
+        || actor_type == MobjType::Spider
+        || actor_type == MobjType::Skull
     {
         dist >>= 1;
     }
     if dist > Fixed(200) {
         dist = Fixed(200);
     }
-    if actor_type as u32 == (MobjType::Cyborg as i32).cast_unsigned() && dist > Fixed(160) {
+    if actor_type == MobjType::Cyborg && dist > Fixed(160) {
         dist = Fixed(160);
     }
     if p_random(&mut state.world.m_random) < dist.to_bits() {
@@ -493,7 +493,7 @@ pub fn keen_die(state: &mut GameState, id: MobjId) {
     let mo_type = state.world.p_mobj.mo(mo).kind;
     for mo2 in mobj_thinker_ids(&state.world.p_mobj, &state.world.p_tick) {
         if mo2 != mo
-            && state.world.p_mobj.mo(mo2).kind as u32 == mo_type as u32
+            && state.world.p_mobj.mo(mo2).kind == mo_type
             && state.world.p_mobj.mo(mo2).health > 0
         {
             return;
@@ -558,8 +558,8 @@ pub fn look(state: &mut GameState, actor: MobjId) {
             }
             other => other,
         };
-        if state.world.p_mobj.mo(actor).kind as u32 == (MobjType::Spider as i32).cast_unsigned()
-            || state.world.p_mobj.mo(actor).kind as u32 == (MobjType::Cyborg as i32).cast_unsigned()
+        if state.world.p_mobj.mo(actor).kind == MobjType::Spider
+            || state.world.p_mobj.mo(actor).kind == MobjType::Cyborg
         {
             s_start_sound(state, SoundOrigin::None, sound);
         } else {
@@ -1362,9 +1362,7 @@ pub fn pain_shoot_skull(state: &mut GameState, actor: MobjId, angle: Angle) {
     let mut count: i32 = 0;
     count += mobj_thinker_ids(&state.world.p_mobj, &state.world.p_tick)
         .into_iter()
-        .filter(|&m| {
-            state.world.p_mobj.mo(m).kind as u32 == (MobjType::Skull as i32).cast_unsigned()
-        })
+        .filter(|&m| state.world.p_mobj.mo(m).kind == MobjType::Skull)
         .count() as i32;
     if count > 20 {
         return;
@@ -1426,8 +1424,8 @@ pub fn scream(state: &mut GameState, actor: MobjId) {
         }
         other => other,
     };
-    if state.world.p_mobj.mo(actor).kind as u32 == (MobjType::Spider as i32).cast_unsigned()
-        || state.world.p_mobj.mo(actor).kind as u32 == (MobjType::Cyborg as i32).cast_unsigned()
+    if state.world.p_mobj.mo(actor).kind == MobjType::Spider
+        || state.world.p_mobj.mo(actor).kind == MobjType::Cyborg
     {
         s_start_sound(state, SoundOrigin::None, sound);
     } else {
@@ -1463,13 +1461,12 @@ pub fn explode(state: &mut GameState, id: MobjId) {
 fn check_boss_end(doomstat: &DoomstatState, g_game: &GGameState, motype: MobjType) -> bool {
     if doomstat.gameversion.is_ultimate_or_higher() {
         match g_game.gameepisode {
-            1 => g_game.gamemap == 8 && motype as u32 == (MobjType::Bruiser as i32).cast_unsigned(),
-            2 => g_game.gamemap == 8 && motype as u32 == (MobjType::Cyborg as i32).cast_unsigned(),
-            3 => g_game.gamemap == 8 && motype as u32 == (MobjType::Spider as i32).cast_unsigned(),
+            1 => g_game.gamemap == 8 && motype == MobjType::Bruiser,
+            2 => g_game.gamemap == 8 && motype == MobjType::Cyborg,
+            3 => g_game.gamemap == 8 && motype == MobjType::Spider,
             4 => {
-                g_game.gamemap == 6 && motype as u32 == (MobjType::Cyborg as i32).cast_unsigned()
-                    || g_game.gamemap == 8
-                        && motype as u32 == (MobjType::Spider as i32).cast_unsigned()
+                g_game.gamemap == 6 && motype == MobjType::Cyborg
+                    || g_game.gamemap == 8 && motype == MobjType::Spider
             }
             _ => g_game.gamemap == 8,
         }
@@ -1477,7 +1474,7 @@ fn check_boss_end(doomstat: &DoomstatState, g_game: &GGameState, motype: MobjTyp
         if g_game.gamemap != 8 {
             return false;
         }
-        if motype as u32 == (MobjType::Bruiser as i32).cast_unsigned() && g_game.gameepisode != 1 {
+        if motype == MobjType::Bruiser && g_game.gameepisode != 1 {
             return false;
         }
         true
@@ -1488,8 +1485,8 @@ pub fn boss_death(state: &mut GameState, mo: MobjId) {
         if state.game.g_game.gamemap != 7 {
             return;
         }
-        if state.world.p_mobj.mo(mo).kind as u32 != (MobjType::Fatso as i32).cast_unsigned()
-            && state.world.p_mobj.mo(mo).kind as u32 != (MobjType::Baby as i32).cast_unsigned()
+        if state.world.p_mobj.mo(mo).kind != MobjType::Fatso
+            && state.world.p_mobj.mo(mo).kind != MobjType::Baby
         {
             return;
         }
@@ -1508,7 +1505,7 @@ pub fn boss_death(state: &mut GameState, mo: MobjId) {
     let mo_type = state.world.p_mobj.mo(mo).kind;
     for mo2 in mobj_thinker_ids(&state.world.p_mobj, &state.world.p_tick) {
         if mo2 != mo
-            && state.world.p_mobj.mo(mo2).kind as u32 == mo_type as u32
+            && state.world.p_mobj.mo(mo2).kind == mo_type
             && state.world.p_mobj.mo(mo2).health > 0
         {
             return;
@@ -1516,12 +1513,12 @@ pub fn boss_death(state: &mut GameState, mo: MobjId) {
     }
     if state.game.doomstat.gamemode == GameMode::Commercial {
         if state.game.g_game.gamemap == 7 {
-            if state.world.p_mobj.mo(mo).kind as u32 == (MobjType::Fatso as i32).cast_unsigned() {
+            if state.world.p_mobj.mo(mo).kind == MobjType::Fatso {
                 let junk = state.world.p_setup.junk_line(666_i16);
                 do_floor(state, junk, FloorE::LowerFloorToLowest);
                 return;
             }
-            if state.world.p_mobj.mo(mo).kind as u32 == (MobjType::Baby as i32).cast_unsigned() {
+            if state.world.p_mobj.mo(mo).kind == MobjType::Baby {
                 let junk = state.world.p_setup.junk_line(667_i16);
                 do_floor(state, junk, FloorE::RaiseToTexture);
                 return;
@@ -1590,7 +1587,7 @@ pub fn brain_awake(state: &mut GameState, _id: MobjId) {
     state.world.p_enemy.numbraintargets = 0;
     state.world.p_enemy.braintargeton = 0;
     for m in mobj_thinker_ids(&state.world.p_mobj, &state.world.p_tick) {
-        if state.world.p_mobj.mo(m).kind as u32 == (MobjType::Bosstarget as i32).cast_unsigned() {
+        if state.world.p_mobj.mo(m).kind == MobjType::Bosstarget {
             let n = state.world.p_enemy.numbraintargets.idx();
             state.world.p_enemy.braintargets[n] = Some(m);
             state.world.p_enemy.numbraintargets += 1;

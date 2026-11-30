@@ -2332,8 +2332,8 @@ pub fn remove_mobj(state: &mut GameState, mobj: MobjId) {
     };
     if flags.contains(MobjFlags::SPECIAL)
         && !flags.contains(MobjFlags::DROPPED)
-        && kind as u32 != (MobjType::Inv as i32).cast_unsigned()
-        && kind as u32 != (MobjType::Ins as i32).cast_unsigned()
+        && kind != MobjType::Inv
+        && kind != MobjType::Ins
     {
         state.world.p_mobj.itemrespawnque[state.world.p_mobj.iquehead.idx()] = spawnpoint;
         state.world.p_mobj.itemrespawntime[state.world.p_mobj.iquehead.idx()] =

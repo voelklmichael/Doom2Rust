@@ -337,20 +337,16 @@ fn missile_hits_thing(state: &mut GameState, thing: MobjId, tmthing: MobjId) -> 
         .target
         .filter(|&id| state.world.p_mobj.is_live(id));
     if tm_target.is_some_and(|tm_target| {
-        let target_kind = state.world.p_mobj.mo(tm_target).kind as u32;
-        let thing_kind = state.world.p_mobj.mo(thing).kind as u32;
+        let target_kind = state.world.p_mobj.mo(tm_target).kind;
+        let thing_kind = state.world.p_mobj.mo(thing).kind;
         target_kind == thing_kind
-            || target_kind == (MobjType::Knight as i32).cast_unsigned()
-                && thing_kind == (MobjType::Bruiser as i32).cast_unsigned()
-            || target_kind == (MobjType::Bruiser as i32).cast_unsigned()
-                && thing_kind == (MobjType::Knight as i32).cast_unsigned()
+            || target_kind == MobjType::Knight && thing_kind == MobjType::Bruiser
+            || target_kind == MobjType::Bruiser && thing_kind == MobjType::Knight
     }) {
         if Some(thing) == tm_target {
             return true;
         }
-        if state.world.p_mobj.mo(thing).kind as u32 != (MobjType::Player as i32).cast_unsigned()
-            && DEH_SPECIES_INFIGHTING == 0
-        {
+        if state.world.p_mobj.mo(thing).kind != MobjType::Player && DEH_SPECIES_INFIGHTING == 0 {
             return false;
         }
     }
@@ -1112,8 +1108,8 @@ pub fn pit_radius_attack(state: &mut GameState, thing_id: MobjId) -> bool {
     {
         return true;
     }
-    if state.world.p_mobj.mo(thing).kind as u32 == (MobjType::Cyborg as i32).cast_unsigned()
-        || state.world.p_mobj.mo(thing).kind as u32 == (MobjType::Spider as i32).cast_unsigned()
+    if state.world.p_mobj.mo(thing).kind == MobjType::Cyborg
+        || state.world.p_mobj.mo(thing).kind == MobjType::Spider
     {
         return true;
     }
