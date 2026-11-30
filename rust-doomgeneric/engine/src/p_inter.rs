@@ -506,7 +506,7 @@ pub fn kill_mobj(state: &mut GameState, source: Option<MobjId>, target: MobjId) 
     {
         let t = state.world.p_mobj.mo_mut(target);
         t.flags &= !(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
-        if t.kind as u32 != (MobjType::Skull as i32).cast_unsigned() {
+        if t.kind != MobjType::Skull {
             t.flags &= !MobjFlags::NOGRAVITY;
         }
         t.flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
@@ -671,12 +671,9 @@ fn provoke_target(
     target_type: MobjType,
     source: Option<MobjId>,
 ) {
-    if (state.world.p_mobj.mo(target).threshold == 0
-        || target_type as u32 == (MobjType::Vile as i32).cast_unsigned())
+    if (state.world.p_mobj.mo(target).threshold == 0 || target_type == MobjType::Vile)
         && source.is_some_and(|source| {
-            source != target
-                && state.world.p_mobj.mo(source).kind as u32
-                    != (MobjType::Vile as i32).cast_unsigned()
+            source != target && state.world.p_mobj.mo(source).kind != MobjType::Vile
         })
     {
         {

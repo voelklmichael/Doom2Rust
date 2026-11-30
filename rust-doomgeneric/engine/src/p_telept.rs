@@ -48,7 +48,7 @@ pub fn teleport(state: &mut GameState, line: LineId, side: i32, thing: MobjId) -
                         mo.angle,
                     )
                 };
-                if is_live_mobj && m_type as u32 == (MobjType::Teleportman as i32).cast_unsigned() {
+                if is_live_mobj && m_type == MobjType::Teleportman {
                     let sector = state.world.p_setup.subsectors[m_subsector.0 as usize].sector;
                     if sector.0 == i.cast_unsigned() {
                         let (oldx, oldy, oldz) = {
