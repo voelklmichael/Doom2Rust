@@ -241,7 +241,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </section>
 </div></div><div class="notes"><b>2. Michael Völkl</b><p>Keep it to 30 seconds. Zrch runs a Rust-only backend, and I lead it: Rust is my day job, not a hobby I picked up for this project. Rust since early 2015, around the 1.0 release in May 2015, so I know the language well; this talk is about what the AI did with it.</p></div><div class="slot"><div class="frame"><section id="not-a-rewrite" class="center">
 <p class="eyebrow">What this talk is not</p>
-<h1 style="font-size:112px">Not a “rewrite it in Rust with AI” talk.</h1>
+<h1 style="font-size:112px">Not a “rewrite it in Rust with&nbsp;AI”&nbsp;talk.</h1>
 <p class="lede">A Rust expert using AI to do something that was <span class="hl">crazy</span> by 2020 standards.</p>
 
 </section>
@@ -250,9 +250,9 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>What do you do with a microcontroller?</h2>
 <p class="lede">Run DOOM on it. Obviously.</p>
 <div class="cards">
-<div class="card rise" style="--i:1"><p class="stat mid">ESP32-S3</p><p class="card-text">M5Stack CoreS3 Lite, two Xtensa cores</p></div>
-<div class="card rise" style="--i:2"><p class="stat mid">8 MB</p><p class="card-text">of PSRAM, 16 MB of flash, a 320 × 240 LCD</p></div>
-<div class="card rise" style="--i:3"><p class="stat mid">no_std</p><p class="card-text">no operating system, no files, no threads</p></div>
+<div class="card rise" style="--i:1"><p class="stat mid">ESP32-S3</p><p class="card-text">M5Stack CoreS3 Lite, two&nbsp;Xtensa&nbsp;cores</p></div>
+<div class="card rise" style="--i:2"><p class="stat mid">8 MB</p><p class="card-text">of PSRAM, 16 MB of flash, a&nbsp;320&nbsp;×&nbsp;240&nbsp;LCD</p></div>
+<div class="card rise" style="--i:3"><p class="stat mid">no_std</p><p class="card-text">no operating system, no files, no&nbsp;threads</p></div>
 </div>
 <div class="spacer"></div>
 <p class="body rise" style="--i:4">With thanks to others who brought DOOM to Rust in parallel, for example room by sunsided: <a href="https://github.com/sunsided/room">github.com/sunsided/room</a></p>
@@ -263,7 +263,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>Why Rust for a legacy C codebase?</h2>
 <div class="cards">
 <div class="card rise" style="--i:1"><h3>Memory safety</h3><p class="card-text">The compiler checks what C leaves to your discipline: bounds, lifetimes, aliasing.</p></div>
-<div class="card rise" style="--i:2"><h3>Runs anywhere</h3><p class="card-text">One no_std engine for the desktop, the browser and the microcontroller.</p></div>
+<div class="card rise" style="--i:2"><h3>Runs anywhere</h3><p class="card-text">One no_std engine for the desktop, the browser and&nbsp;the&nbsp;microcontroller.</p></div>
 <div class="card rise" style="--i:3"><h3>Honest contracts</h3><p class="card-text">Every function has to say what it takes and who owns what.</p></div>
 </div>
 
@@ -272,7 +272,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="eyebrow">Part 1 · Introduction</p>
 <h2>The problem: 50,000 lines of legacy C</h2>
 <div class="cards">
-<div class="card rise" style="--i:1"><p class="stat">81</p><p class="stat-label">C files in the build, about 56,000 lines</p></div>
+<div class="card rise" style="--i:1"><p class="stat">81</p><p class="stat-label">C files in the build, about&nbsp;56,000&nbsp;lines</p></div>
 <div class="card rise" style="--i:2"><p class="stat">985</p><p class="stat-label">global mutable variables, shared by every file</p></div>
 <div class="card rise" style="--i:3"><p class="stat">1993</p><p class="stat-label">when it shipped: raw pointers, own allocator, linked lists</p></div>
 </div>
@@ -290,7 +290,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </section>
 </div></div><div class="notes"><b>7. Learn about AI-assisted code migration</b><p>DOOM on a microcontroller was the excuse. The real question was about AI-assisted migration. Started in February 2026 as a hobby project.</p></div><div class="slot"><div class="frame"><section id="failed" class="center">
 <p class="eyebrow">Part 2 · Repeated failure</p>
-<h1>I failed miserably at all three.</h1>
+<h1>I failed miserably at&nbsp;all&nbsp;three.</h1>
 <p class="lede">For months.</p>
 
 </section>
@@ -311,9 +311,9 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>File by file</h2>
 <p class="lede">No coherence.</p>
 <div class="cards">
-<div class="card rise" style="--i:1"><h3>Shared state</h3><p class="card-text">985 globals. Each file has to guess the shape of everything it touches.</p></div>
+<div class="card rise" style="--i:1"><h3>Shared state</h3><p class="card-text">985 globals. Each file has to guess the shape of everything it&nbsp;touches.</p></div>
 <div class="card rise" style="--i:2"><h3>Pointers everywhere</h3><p class="card-text">They confused the model, above all the thinkers: void* callbacks whose function pointer doubles as the type tag.</p></div>
-<div class="card rise" style="--i:3"><h3>No way to check</h3><p class="card-text">A file compiles or not. “The same game” is a property of the whole program.</p></div>
+<div class="card rise" style="--i:3"><h3>No way to check</h3><p class="card-text">A file compiles or not. “The same game” is a property of the whole&nbsp;program.</p></div>
 </div>
 
 </section>
@@ -331,9 +331,9 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>Write my own transpiler</h2>
 <p class="lede">Edge case soup.</p>
 <div class="cards four">
-<div class="card rise" style="--i:1"><p class="stat small">~53 h</p><p class="stat-label">over three weeks in August</p></div>
+<div class="card rise" style="--i:1"><p class="stat small">~53 h</p><p class="stat-label">over three weeks in&nbsp;August</p></div>
 <div class="card rise" style="--i:2"><p class="stat small">41.7k</p><p class="stat-label">lines of transpiler code</p></div>
-<div class="card rise" style="--i:3"><p class="stat small">168/210</p><p class="stat-label">gameplay functions translated</p></div>
+<div class="card rise" style="--i:3"><p class="stat small">168/210</p><p class="stat-label">gameplay functions&nbsp;translated</p></div>
 <div class="card rise" style="--i:4"><p class="stat small">0</p><p class="stat-label">running games</p></div>
 </div>
 
@@ -359,7 +359,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>A tool does the mechanical part</h2>
 <p class="lede">c2rust translates C to Rust, line by line. Ugly, unsafe, and it runs.</p>
 <div class="cards">
-<div class="card rise" style="--i:1"><p class="stat mid">14 min</p><p class="stat-label">from the first prompt to a running game</p></div>
+<div class="card rise" style="--i:1"><p class="stat mid">14 min</p><p class="stat-label">from the first prompt to a&nbsp;running&nbsp;game</p></div>
 <div class="card rise" style="--i:2"><p class="stat mid">145k</p><p class="stat-label">lines of unreadable Rust</p></div>
 <div class="card rise" style="--i:3"><p class="stat mid">48,430</p><p class="stat-label">of them inside unsafe code</p></div>
 </div>
@@ -520,10 +520,10 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </section>
 </div></div><div class="notes"><b>23. Things C got away with</b><p>The function-pointer one is the best story: about 74 action functions declared with empty parentheses, stored through a no-argument pointer, called with one or two arguments. Works only because x86 calling conventions don’t care. Rust forced each function to say what it takes, and that is what made the same engine portable to a chip with a different ABI. The tri-state bool was caught before merge; the rule “grep for memset with a non-zero fill before making a field bool” came out of it.</p><p>CLICK: the remark fades in over the slide. Don’t let the slide sound like criticism of id Software. That code shipped, ran on the PCs of 1993, and earned a lot of money. Relying on behaviour that works on every machine you actually ship to is a margin you chose, not a bug you missed. Rust moves the edge: the compiler now checks the margin for you, which is what made a microcontroller and a browser possible. But the lesson stays the same: work at the edge, keep a margin, don’t chase perfect.</p></div><div class="slot"><div class="frame"><section id="expectations" class="center">
 <p class="eyebrow">Good enough?</p>
-<h1>Time to re-align our expectations.</h1>
+<h1>Time to re-align our&nbsp;expectations.</h1>
 <div class="cards two" style="margin-top:72px">
-<div class="card rise" style="--i:1"><h3>The bar went up</h3><p class="card-text" style="font-size:32px">What was good enough for DOOM is not good enough today.</p></div>
-<div class="card rise" style="--i:2"><h3>But not to perfection</h3><p class="card-text" style="font-size:32px">AI code does not have to be perfect by 2020 standards.</p></div>
+<div class="card rise" style="--i:1"><h3>The bar went up</h3><p class="card-text" style="font-size:32px">What was good enough for DOOM is not good&nbsp;enough&nbsp;today.</p></div>
+<div class="card rise" style="--i:2"><h3>But not to perfection</h3><p class="card-text" style="font-size:32px">AI code does not have to be perfect by&nbsp;2020&nbsp;standards.</p></div>
 </div>
 
 </section>
@@ -616,7 +616,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>Impossible</h2>
 <table style="margin-top:56px;font-size:32px">
 <tr><th style="width:50%">Estimate</th><th>Reality</th></tr>
-<tr><td>Own transpiler: dozens more sessions to a running game</td><td>c2rust: a running game after 14 minutes</td></tr>
+<tr><td>Own transpiler: dozens more sessions to&nbsp;a&nbsp;running&nbsp;game</td><td>c2rust: a running game after 14 minutes</td></tr>
 <tr><td>Allocator removal: hundreds of call sites</td><td>About 30 real sites, 7 PRs</td></tr>
 <tr><td>Global state: “this can never be done”</td><td>Done in the next session</td></tr>
 </table>
@@ -628,9 +628,9 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <h2>Should you learn to use AI?</h2>
 <p class="lede">Yes. Learn the setup, not the prompt.</p>
 <div class="cards">
-<div class="card rise" style="--i:1"><h3>Oracles</h3><p class="card-text">Tests, examples, a yes or no in seconds.</p></div>
+<div class="card rise" style="--i:1"><h3>Oracles</h3><p class="card-text">Tests, examples, a yes or no in&nbsp;seconds.</p></div>
 <div class="card rise" style="--i:2"><h3>Small steps</h3><p class="card-text">One PR, one idea, always running.</p></div>
-<div class="card rise" style="--i:3"><h3>Tools</h3><p class="card-text">Sub-agents, skills, worktrees, notes.</p></div>
+<div class="card rise" style="--i:3"><h3>Tools</h3><p class="card-text">Sub-agents, skills, worktrees,&nbsp;notes.</p></div>
 </div>
 
 </section>
