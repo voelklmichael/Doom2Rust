@@ -6,7 +6,7 @@
   "title": "Doom2Rust: How to Convert a Legacy C Codebase to Safe Rust",
   "cover": "cover",
   "order": [
-    "cover", "about", "mcu", "why-rust", "problem", "three-questions",
+    "cover", "about", "not-a-rewrite", "mcu", "why-rust", "problem", "three-questions",
     "failed", "fail-whole", "fail-files", "thinkers", "fail-transpile", "missing",
     "success", "c2rust", "oracle", "rng", "rng-xkcd", "small-steps", "what-we-did", "unsafe-chart", "tools", "c-bugs", "expectations",
     "performance", "esp32", "code-quality", "numbers", "demo",
