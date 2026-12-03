@@ -1,0 +1,28 @@
+<section id="unsafe-chart">
+<p class="eyebrow">Unsafe lines over time</p>
+<h2>From 48,430 unsafe lines to zero</h2>
+<div class="chart">
+<svg aria-label="Bar chart of unsafe lines: 48,430 on Sep 5, 41,557 on Sep 6, 27,255 on Sep 12, 22,873 on Sep 14, 21,436 on Sep 17, 198 on Sep 18 with none in the engine" width="1664" height="480" viewBox="0 0 1664 480" style="position:absolute;left:0;top:60px">
+<rect x="0" y="478" width="1664" height="2" fill="#3A342B"/>
+<rect x="48" y="40" width="181" height="440" rx="6" fill="#6E665A"/>
+<rect x="325" y="102" width="181" height="378" rx="6" fill="#6E665A"/>
+<rect x="602" y="232" width="181" height="248" rx="6" fill="#6E665A"/>
+<rect x="879" y="272" width="181" height="208" rx="6" fill="#6E665A"/>
+<rect x="1156" y="285" width="181" height="195" rx="6" fill="#6E665A"/>
+<rect x="1433" y="474" width="181" height="6" rx="2" fill="#F06A2B"/>
+</svg>
+<p class="chart-val" style="left:0;top:52px">48,430</p>
+<p class="chart-val" style="left:277px;top:114px">41,557</p>
+<p class="chart-val" style="left:554px;top:244px">27,255</p>
+<p class="chart-val" style="left:831px;top:284px">22,873</p>
+<p class="chart-val" style="left:1108px;top:297px">21,436</p>
+<p class="chart-val zero" style="left:1385px;top:488px">198 · engine: 0</p>
+<p class="chart-date" style="left:0">Sep 5 · c2rust</p>
+<p class="chart-date" style="left:277px">Sep 6</p>
+<p class="chart-date" style="left:554px">Sep 12</p>
+<p class="chart-date" style="left:831px">Sep 14</p>
+<p class="chart-date" style="left:1108px">Sep 17</p>
+<p class="chart-date" style="left:1385px">Sep 18</p>
+</div>
+<aside>Each drop came from a different technique: globals into one GameState, raw pointers into typed arena indices, Vecs instead of the zone allocator, and finally a one-day sprint on Sep 18 (10 PRs) that took about 21,000 unsafe lines to 198. The 198 left are the X11 window glue (real FFI to Xlib). The engine has #![deny(unsafe_code)] on, so the compiler enforces the zero. Fun fact: the unsafe SHARE went up on Sep 6 (33 % to 69 %) because the boilerplate was deleted first.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="c-bugs" class="paper">
+<p class="eyebrow">Found on the way</p>
+<h2>Things C got away with</h2>
+<div class="cards">
+<div class="card rise" style="--i:1"><h3>Lying function pointers</h3><p class="card-text">A_Light0 was declared, defined and called with three different signatures. Undefined behaviour that happened to work.</p></div>
+<div class="card rise" style="--i:2"><h3>Reads past the end</h3><p class="card-text">Column reads ran past exactly-sized buffers, relying on slack bytes in the allocator. Bounds checks caught it.</p></div>
+<div class="card rise" style="--i:3"><h3>A three-valued bool</h3><p class="card-text">memset(-1) made a “bool” that is -1, 0 or 1. Converting it showed an error dialog on every boot.</p></div>
+</div>
+<p class="lede">All of it compiled, ran and passed every check on the desktop.</p>
+<div class="overlay fragment">
+<p class="ov-eyebrow">And yet</p>
+<h1>DOOM made a fortune.</h1>
+<p class="ov-text">Working efficiently means working close to the edge, with a safety margin. Not writing perfect code.</p>
+</div>
+<aside>The function-pointer one is the best story: about 74 action functions declared with empty parentheses, stored through a no-argument pointer, called with one or two arguments. Works only because x86 calling conventions don’t care. Rust forced each function to say what it takes, and that is what made the same engine portable to a chip with a different ABI. The tri-state bool was caught before merge; the rule “grep for memset with a non-zero fill before making a field bool” came out of it.
+
+CLICK: the remark fades in over the slide. Don’t let the slide sound like criticism of id Software. That code shipped, ran on the PCs of 1993, and earned a lot of money. Relying on behaviour that works on every machine you actually ship to is a margin you chose, not a bug you missed. Rust moves the edge: the compiler now checks the margin for you, which is what made a microcontroller and a browser possible. But the lesson stays the same: work at the edge, keep a margin, don’t chase perfect.</aside>
+</section>

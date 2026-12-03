@@ -1,0 +1,11 @@
+<section id="fail-files">
+<p class="eyebrow">Failed attempt #2 · March/April 2026</p>
+<h2>File by file</h2>
+<p class="lede">No coherence.</p>
+<div class="cards">
+<div class="card rise" style="--i:1"><h3>Shared state</h3><p class="card-text">985 globals. Each file has to guess the shape of everything it touches.</p></div>
+<div class="card rise" style="--i:2"><h3>Pointers everywhere</h3><p class="card-text">They confused the model, above all the thinkers: void* callbacks whose function pointer doubles as the type tag.</p></div>
+<div class="card rise" style="--i:3"><h3>No way to check</h3><p class="card-text">A file compiles or not. “The same game” is a property of the whole program.</p></div>
+</div>
+<aside>March and April 2026. Small, independent files translated fine. The codebase as a whole failed completely. Pointers confused the model most, above all the thinkers. Every thinker callback takes a void*; whether a thinker is a monster is decided by comparing its function pointer with P_MobjThinker and then casting it to mobj_t*; a removed thinker is marked by setting its function pointer to -1. None of that is in the types, it is a convention spread over many files, so a model looking at one file has to guess. Besides thinkers: linked lists, a custom allocator and raw WAD memory, none of which has a file-sized fix. The three reasons on the slide are what the later, successful attempt had to solve one by one.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="small-steps">
+<p class="eyebrow">Step 3 · Small steps</p>
+<h2>One PR, one idea, hashes unchanged</h2>
+<div class="cards">
+<div class="card rise" style="--i:1"><p class="stat">358</p><p class="stat-label">merged pull requests</p></div>
+<div class="card rise" style="--i:2"><p class="stat">765</p><p class="stat-label">commits</p></div>
+<div class="card rise" style="--i:3"><p class="stat">~89 h</p><p class="stat-label">of session time over 12 days</p></div>
+</div>
+<div class="steps">
+<p class="pill rise" style="--i:4">c2rust</p>
+<p class="pill rise" style="--i:5">strings &amp; bools</p>
+<p class="pill rise" style="--i:6">985 globals → one GameState</p>
+<p class="pill rise" style="--i:7">pointers → typed indices</p>
+<p class="pill rise" style="--i:8">safe callbacks &amp; enums</p>
+<p class="pill rise" style="--i:9">the unsafe sprint</p>
+<p class="pill on rise" style="--i:10">no_std + platform traits</p>
+</div>
+<aside>Every step kept the game running and the hashes identical, plus no new compiler warnings. Example: moving all 985 global variables into one GameState struct took about 96 small “bridge collapse” PRs. Session time is elapsed time with sessions and sub-agents often running in parallel, not hours of my typing.</aside>
+</section>

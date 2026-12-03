@@ -1,0 +1,9 @@
+<section id="rng-xkcd">
+<p class="eyebrow">Interlude · Randomness</p>
+<h2>DOOM’s random numbers come from a table</h2>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
+<img class="rise" style="--i:1;width:1400px;height:504px;object-fit:contain;background:#FFFFFF;border-radius:16px" src="/_blob/4127219f431761748261fa215d1490dd" alt="xkcd 221, Random Number: int getRandomNumber() returns 4, chosen by fair dice roll, guaranteed to be random.">
+<p class="note rise" style="--i:2">xkcd 221 by Randall Munroe, xkcd.com/221 (CC BY-NC 2.5)</p>
+</div>
+<aside>xkcd 221: the random number chosen by a fair dice roll. DOOM is not far off: P_Random just reads the next byte of a fixed table of 256 numbers, wrapping around. That is what makes DOOM deterministic: the same inputs give the same game, which is how demos are recorded as key presses only, and why the hash oracle works at all. One extra random call anywhere and every later number shifts, so the hashes change. And the table is not even fair: 90 of the 256 values never come up, 101 come up once, and 65 come up two to five times (145 five times). Its average is about 128 though, so for damage rolls nobody notices.</aside>
+</section>

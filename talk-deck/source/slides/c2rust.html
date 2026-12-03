@@ -1,0 +1,13 @@
+<section id="c2rust">
+<p class="eyebrow">Step 1 · C2Rust</p>
+<h2>A tool does the mechanical part</h2>
+<p class="lede">c2rust translates C to Rust, line by line. Ugly, unsafe, and it runs.</p>
+<div class="cards">
+<div class="card rise" style="--i:1"><p class="stat mid">14 min</p><p class="stat-label">from the first prompt to a running game</p></div>
+<div class="card rise" style="--i:2"><p class="stat mid">145k</p><p class="stat-label">lines of unreadable Rust</p></div>
+<div class="card rise" style="--i:3"><p class="stat mid">48,430</p><p class="stat-label">of them inside unsafe code</p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">Minor adjustments to the C code, done by AI, were necessary first, to make it suitable for c2rust.</p>
+<aside>Sep 5: first prompt 12:06, transpile committed 12:12, game running 12:20. Minor adjustments to the C code were necessary first, to make it suitable for c2rust: only two C idioms had to be fixed, masked out-of-bounds column reads, and signed integer overflow (release builds wrap like C). The goal was a rewrite in Rust, but that never meant I was not allowed to touch the C code: a small fix in the C source can save a lot of work on the Rust side. From here on the job is no longer translation, it is refactoring a running program. That changes everything.</aside>
+</section>

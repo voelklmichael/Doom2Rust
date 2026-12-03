@@ -1,0 +1,13 @@
+<section id="oracle">
+<p class="eyebrow">Step 2 · The oracle</p>
+<h2>Does it still behave exactly as before?</h2>
+<p class="lede">DOOM is deterministic. So: hash everything.</p>
+<div class="cards two" style="margin-top:48px;gap:24px">
+<div class="card tight rise" style="--i:1"><h3>Simulation state</h3><p class="card-text">every object, sector and RNG, after demos 1–3</p></div>
+<div class="card tight rise" style="--i:2"><h3>Rendered frames</h3><p class="card-text">menus, automap, intermission, finale, effects</p></div>
+<div class="card tight rise" style="--i:3"><h3>Save and load</h3><p class="card-text">round trips; two saves are byte-identical</p></div>
+<div class="card tight rise" style="--i:4"><h3>Every line special</h3><p class="card-text">on every side, for every actor type</p></div>
+</div>
+<p class="code good rise" style="--i:5;margin-top:40px">cargo test --release  →  about 10 seconds, yes or no</p>
+<aside>The most important thing in the repo. One wrong pixel or one extra random-number call changes a hash. It replaces trust with a check: nobody has to read 700k lines of diff. And it gives the AI a fast, objective feedback loop, which is what lets it work autonomously for hours. Technique for risky rewrites: record the expected values with the OLD code, then make the new code reproduce them; break one case on purpose to check the test can fail. Honest limit: the golden values come from the c2rust baseline, not from the original C.</aside>
+</section>
