@@ -34,7 +34,7 @@ for n, sid in enumerate(deck["order"], 1):
     slide = re.sub(r'src="/_blob/(\w+)"', r'src="assets/\1.png"', slide)
     frames = f'<div class="slot"><div class="frame">{slide}</div></div>'
     if "fragment" in slide:
-        clicked = slide.replace('class="overlay fragment"', 'class="overlay fragment visible"')
+        clicked = re.sub(r'class="([^"]*\bfragment\b[^"]*)"', r'class="\1 visible"', slide)
         frames += f'<p class="click">after the click:</p><div class="slot"><div class="frame">{clicked}</div></div>'
     note_html = "".join(f"<p>{html.escape(x)}</p>" for x in note.split("\n\n"))
     parts.append(frames + f'<div class="notes"><b>{n}. {html.escape(title)}</b>{note_html}</div>')

@@ -198,3 +198,22 @@ section.paper table { color: var(--ink); }
   margin-bottom: 24px;
 }
 .ov-text { font-size: 44px; line-height: 1.3; color: #D8D0C3; margin-top: 32px; }
+
+/* A large statement box that appears below the content on a click. */
+.callout {
+  margin-top: 48px;
+  background: var(--panel);
+  border-radius: 16px;
+  border-left: 10px solid var(--orange);
+  padding: 40px 56px;
+}
+.callout-text {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+.callout-sub { font-size: 32px; color: var(--muted); margin-top: 16px; }
+.callout.fragment { opacity: 0; transform: translateY(24px); transition: opacity 500ms ease, transform 500ms ease; }
+.callout.fragment.visible { opacity: 1; transform: none; }

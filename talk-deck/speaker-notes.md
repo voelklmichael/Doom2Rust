@@ -20,7 +20,7 @@ The technical aim: get DOOM running on a microcontroller. The board here is an M
 
 ## 5. Why Rust for a legacy C codebase?
 
-Keep this short; the audience needs no Rust knowledge. The point: Rust forces decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.
+Keep this short; the audience needs no Rust knowledge. The point, on the click: Rust forces explicit decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.
 
 ## 6. The problem: 50,000 lines of legacy C
 

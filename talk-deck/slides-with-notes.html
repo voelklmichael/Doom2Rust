@@ -201,6 +201,25 @@ section.paper table { color: var(--ink); }
 }
 .ov-text { font-size: 44px; line-height: 1.3; color: #D8D0C3; margin-top: 32px; }
 
+/* A large statement box that appears below the content on a click. */
+.callout {
+  margin-top: 48px;
+  background: var(--panel);
+  border-radius: 16px;
+  border-left: 10px solid var(--orange);
+  padding: 40px 56px;
+}
+.callout-text {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+.callout-sub { font-size: 32px; color: var(--muted); margin-top: 16px; }
+.callout.fragment { opacity: 0; transform: translateY(24px); transition: opacity 500ms ease, transform 500ms ease; }
+.callout.fragment.visible { opacity: 1; transform: none; }
+
 * { margin: 0; box-sizing: border-box; }
 body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif; }
 .slot { width: 960px; height: 540px; margin: 0 auto; overflow: hidden; border-radius: 8px; }
@@ -267,9 +286,21 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <div class="card rise" style="--i:2"><h3>Runs anywhere</h3><p class="card-text">One no_std engine for the desktop, the browser and&nbsp;the&nbsp;microcontroller.</p></div>
 <div class="card rise" style="--i:3"><h3>Honest contracts</h3><p class="card-text">Every function has to say what it takes and who owns what.</p></div>
 </div>
+<div class="callout fragment"><p class="callout-text">Rust forces <span class="hl">explicit</span> decisions.</p><p class="callout-sub">Decisions C never asked for: who owns what, what may be null, what may change.</p></div>
 
 </section>
-</div></div><div class="notes"><b>5. Why Rust for a legacy C codebase?</b><p>Keep this short; the audience needs no Rust knowledge. The point: Rust forces decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.</p></div><div class="slot"><div class="frame"><section id="problem">
+</div></div><p class="click">after the click:</p><div class="slot"><div class="frame"><section id="why-rust">
+<p class="eyebrow">Part 1 · Introduction</p>
+<h2>Why Rust for a legacy C codebase?</h2>
+<div class="cards">
+<div class="card rise" style="--i:1"><h3>Memory safety</h3><p class="card-text">The compiler checks what C leaves to your discipline: bounds, lifetimes, aliasing.</p></div>
+<div class="card rise" style="--i:2"><h3>Runs anywhere</h3><p class="card-text">One no_std engine for the desktop, the browser and&nbsp;the&nbsp;microcontroller.</p></div>
+<div class="card rise" style="--i:3"><h3>Honest contracts</h3><p class="card-text">Every function has to say what it takes and who owns what.</p></div>
+</div>
+<div class="callout fragment visible"><p class="callout-text">Rust forces <span class="hl">explicit</span> decisions.</p><p class="callout-sub">Decisions C never asked for: who owns what, what may be null, what may change.</p></div>
+
+</section>
+</div></div><div class="notes"><b>5. Why Rust for a legacy C codebase?</b><p>Keep this short; the audience needs no Rust knowledge. The point, on the click: Rust forces explicit decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.</p></div><div class="slot"><div class="frame"><section id="problem">
 <p class="eyebrow">Part 1 · Introduction</p>
 <h2>The problem: 50,000 lines of legacy C</h2>
 <div class="cards">
