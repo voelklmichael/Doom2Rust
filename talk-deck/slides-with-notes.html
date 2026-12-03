@@ -232,7 +232,11 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 .notes { width: 960px; margin: 12px auto 48px; color: #e9e3d8; font-size: 17px; line-height: 1.5; }
 .notes p { margin-top: 6px; }
 .notes b { color: #F06A2B; }
-</style></head><body><div class="slot"><div class="frame"><section id="cover" class="center">
+</style></head><body><div class="slot"><div class="frame"><section id="loop" style="background:#000000;padding:0">
+<img src="assets/188fe11888c3e8ed89072e754064c329.png" data-video="/_blob/761b31b9ac3d906ad0a995ae19f48653" alt="DOOM running in the browser, compiled from the Rust port: attract-mode demos" style="position:absolute;left:240px;top:0;width:1440px;height:1080px;object-fit:contain">
+
+</section>
+</div></div><div class="notes"><b>1. loop</b><p>Pre-talk loop: put this up while people come in. Two minutes of the Rust build running in the browser (attract-mode demos), muted, looping. Step forward to the title slide when you start.</p></div><div class="slot"><div class="frame"><section id="cover" class="center">
 <p class="eyebrow">AI-assisted development</p>
 <h1>Doom<span class="hl">2</span>Rust</h1>
 <p class="lede">How to convert a legacy C codebase to safe Rust</p>
@@ -245,7 +249,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="note">Michael Völkl · Zrch Backend Lead</p>
 
 </section>
-</div></div><div class="notes"><b>1. Doom2Rust</b><p>Welcome. This is a story of repeated failure, with a happy ending. 45 minutes total: about 5 min intro, 10 min failures, 20 min success including the live demo, 6 min outlook, 4 min questions.</p></div><div class="slot"><div class="frame"><section id="about" class="paper">
+</div></div><div class="notes"><b>2. Doom2Rust</b><p>Welcome. This is a story of repeated failure, with a happy ending. 45 minutes total: about 5 min intro, 10 min failures, 20 min success including the live demo, 6 min outlook, 4 min questions.</p></div><div class="slot"><div class="frame"><section id="about" class="paper">
 <p class="eyebrow">About me</p>
 <h2>Michael Völkl</h2>
 <div style="display:flex;align-items:center;gap:24px;margin-top:32px"><p class="lede" style="margin-top:0">Backend Lead at</p><svg aria-label="Zrch" width="185" height="72" viewBox="0 0 185 72"><defs><linearGradient id="zrch-logo-g1" x1="12.5575" y1="37.7737" x2="37.1504" y2="51.973" gradientUnits="userSpaceOnUse"><stop stop-color="#025751"/><stop offset="0.01" stop-color="#055A54"/><stop offset="0.14" stop-color="#247976"/><stop offset="0.27" stop-color="#3E9493"/><stop offset="0.41" stop-color="#51A8A9"/><stop offset="0.57" stop-color="#60B6B8"/><stop offset="0.75" stop-color="#68BFC2"/><stop offset="1" stop-color="#6BC2C5"/></linearGradient><linearGradient id="zrch-logo-g2" x1="2.39544" y1="-3.71453" x2="26.409" y2="10.15" gradientUnits="userSpaceOnUse"><stop stop-color="#6BC2C5"/><stop offset="0.2" stop-color="#67BEC1"/><stop offset="0.38" stop-color="#5DB4B6"/><stop offset="0.56" stop-color="#4CA3A3"/><stop offset="0.73" stop-color="#348A89"/><stop offset="0.9" stop-color="#166B67"/><stop offset="1" stop-color="#025751"/></linearGradient></defs><g transform="scale(1.5)"><path d="M22.906 33.2605L19.0322 40.1882C16.8262 44.5892 11.0681 47.3505 6.65912 47.9919H39.4496C39.4496 39.8565 32.2963 33.2615 24.4325 33.2615H22.906V33.2605Z" fill="url(#zrch-logo-g1)"/><path d="M32.2482 0.0369873H0.229523C0.229523 8.17246 6.99388 14.7674 14.8577 14.7674H16.4584L20.3582 7.98804" fill="url(#zrch-logo-g2)"/><path d="M19.5103 40.1441L23.1516 33.1552L39.4827 1.81208C37.6525 0.775722 35.7011 0.20242 33.7496 0.045063C28.2612 -0.397943 22.7727 2.47959 19.9724 7.8548L16.4083 14.6953L0 46.1878C2.72619 47.7303 5.71999 48.2535 8.58349 47.8887C13.0496 47.3194 17.1971 44.5852 19.5103 40.1451V40.1441Z" fill="#6CC3C6"/><path d="M50.8445 32.7613L58.9449 21.6812H49.8281V18.2734H63.5052V19.2005C63.5052 20.5967 63.0442 21.9528 62.1922 23.0593L53.8693 33.8779H63.5052V37.5081H49.6107V36.5409C49.6107 35.1818 50.0426 33.8588 50.8445 32.7613Z" fill="#1C1914"/><path d="M67.3149 18.2735H71.0544V20.3121H71.1326C72.3654 18.7927 73.981 18.033 75.9806 18.033C77.477 18.058 78.7809 18.5501 79.8944 19.5103L77.1632 22.8519C76.3724 22.2074 75.5516 21.8857 74.7017 21.8857C73.7435 21.8857 72.9226 22.2074 72.2401 22.8499C71.4733 23.4813 71.0774 24.5016 71.0544 25.9119V33.7687C71.0544 35.8344 69.3796 37.5082 67.3149 37.5082V18.2735Z" fill="#1C1914"/><path d="M95.119 34.4131C94.3051 35.3713 93.3469 36.1521 92.2454 36.7544C91.1439 37.3809 89.869 37.7066 88.4208 37.7317C86.2228 37.7317 84.2934 36.9599 82.6326 35.4154C80.9117 33.8709 80.0277 31.3692 79.9806 27.9104C80.0287 24.4144 80.9127 21.8817 82.6346 20.3131C84.2964 18.7686 86.2278 18.0089 88.4278 18.0339C89.8751 18.059 91.148 18.3667 92.2485 18.958C93.349 19.5624 94.3051 20.3692 95.118 21.3795L92.3537 23.9123C91.4085 22.6113 90.1467 21.9358 88.5661 21.8857C85.3829 21.8366 83.7672 23.8441 83.7191 27.9094C83.7672 31.9505 85.3829 33.94 88.5661 33.8779C90.1457 33.8528 91.4075 33.1843 92.3537 31.8703L95.119 34.4131Z" fill="#1C1914"/><path d="M98.2651 10.4908C100.331 10.4908 102.006 12.1656 102.006 14.2313V20.3121H102.077C103.309 18.7927 104.922 18.033 106.919 18.033C108.46 18.033 109.871 18.5952 111.151 19.7188C112.418 20.8554 113.082 22.5232 113.142 24.7222V37.5082H109.402V26.0422C109.402 24.6941 109.056 23.6678 108.361 22.9622C107.679 22.2445 106.799 21.8857 105.722 21.8857C104.646 21.8857 103.759 22.2445 103.065 22.9622C102.358 23.6678 102.006 24.6941 102.006 26.0422V37.5082H98.2661V10.4908H98.2651Z" fill="#1C1914"/><path d="M118.438 18.1011C116.316 18.1011 114.59 16.3752 114.59 14.2534C114.59 12.1316 116.316 10.4056 118.438 10.4056C120.56 10.4056 122.287 12.1316 122.287 14.2534C122.287 16.3752 120.561 18.1011 118.438 18.1011ZM118.438 11.1824C116.745 11.1824 115.368 12.5595 115.368 14.2534C115.368 15.9472 116.745 17.3244 118.438 17.3244C120.131 17.3244 121.509 15.9472 121.509 14.2534C121.509 12.5595 120.131 11.1824 118.438 11.1824Z" fill="#1C1914"/><path d="M117.141 12.1807H118.465C119.265 12.1807 119.801 12.6989 119.801 13.4355C119.801 14.0399 119.478 14.501 118.903 14.6443L119.91 16.2098H119.104L118.149 14.6894H117.833V16.2098H117.142V12.1797L117.141 12.1807ZM119.098 13.4355C119.098 13.0386 118.822 12.8372 118.379 12.8372H117.832V14.0349H118.379C118.822 14.0349 119.098 13.8334 119.098 13.4365V13.4355Z" fill="#1C1914"/></g></svg></div>
@@ -258,14 +262,14 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>2. Michael Völkl</b><p>Keep it to 30 seconds. Zrch runs a Rust-only backend, and I lead it: Rust is my day job, not a hobby I picked up for this project. Rust since early 2015, around the 1.0 release in May 2015, so I know the language well; this talk is about what the AI did with it.</p></div><div class="slot"><div class="frame"><section id="not-a-rewrite" class="center">
+</div></div><div class="notes"><b>3. Michael Völkl</b><p>Keep it to 30 seconds. Zrch runs a Rust-only backend, and I lead it: Rust is my day job, not a hobby I picked up for this project. Rust since early 2015, around the 1.0 release in May 2015, so I know the language well; this talk is about what the AI did with it.</p></div><div class="slot"><div class="frame"><section id="not-a-rewrite" class="center">
 <p class="eyebrow">What this talk is not</p>
 <h1 style="font-size:112px">Not a “rewrite it in Rust with&nbsp;AI”&nbsp;talk.</h1>
 <p class="lede">A Rust expert using AI to do something that was <span class="hl">crazy</span> by 2020 standards.</p>
 <p class="note" style="position:absolute;left:128px;bottom:96px;width:1664px;font-size:32px">PhD in Mathematics · Riemann Hypothesis? You could do better than me, on a weekend. 😕</p>
 
 </section>
-</div></div><div class="notes"><b>3. Not a “rewrite it in Rust with AI” talk.</b><p>Say this early and plainly, it sets the frame for everything after. This is not someone who doesn’t know Rust asking an AI to “just rewrite it”. I write Rust every day; at Zrch the whole backend is Rust. I knew exactly what good Rust should look like, and I still could not have done this by hand in a reasonable time. Back in 2020, turning 50,000 lines of tightly coupled C into safe, idiomatic Rust as a hobby project would have been a crazy idea. The interesting part is what an expert plus AI can do now, and what it takes to get there.</p></div><div class="slot"><div class="frame"><section id="mcu">
+</div></div><div class="notes"><b>4. Not a “rewrite it in Rust with AI” talk.</b><p>Say this early and plainly, it sets the frame for everything after. This is not someone who doesn’t know Rust asking an AI to “just rewrite it”. I write Rust every day; at Zrch the whole backend is Rust. I knew exactly what good Rust should look like, and I still could not have done this by hand in a reasonable time. Back in 2020, turning 50,000 lines of tightly coupled C into safe, idiomatic Rust as a hobby project would have been a crazy idea. The interesting part is what an expert plus AI can do now, and what it takes to get there.</p></div><div class="slot"><div class="frame"><section id="mcu">
 <p class="eyebrow">Part 1 · Introduction</p>
 <h2>What do you do with a microcontroller?</h2>
 <p class="lede">Run DOOM on it. Obviously.</p>
@@ -278,7 +282,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="body rise" style="--i:4">With thanks to others who brought DOOM to Rust in parallel, for example room by sunsided: <a href="https://github.com/sunsided/room">github.com/sunsided/room</a></p>
 
 </section>
-</div></div><div class="notes"><b>4. What do you do with a microcontroller?</b><p>The technical aim: get DOOM running on a microcontroller. The board here is an M5Stack CoreS3 Lite. The shareware WAD (4.2 MB) is embedded in the firmware and read straight from flash. Give credit: others have done DOOM in Rust in parallel. room by sunsided (started May 2026) ports the same doomgeneric code base to Rust, module by module: each C module is replaced by a Rust one, and a test harness runs the original C functions next to the Rust ones to check they behave bit for bit the same. By its own description it is not idiomatic Rust yet. A different route to the same goal, and the same lesson: check against the original.</p></div><div class="slot"><div class="frame"><section id="why-rust">
+</div></div><div class="notes"><b>5. What do you do with a microcontroller?</b><p>The technical aim: get DOOM running on a microcontroller. The board here is an M5Stack CoreS3 Lite. The shareware WAD (4.2 MB) is embedded in the firmware and read straight from flash. Give credit: others have done DOOM in Rust in parallel. room by sunsided (started May 2026) ports the same doomgeneric code base to Rust, module by module: each C module is replaced by a Rust one, and a test harness runs the original C functions next to the Rust ones to check they behave bit for bit the same. By its own description it is not idiomatic Rust yet. A different route to the same goal, and the same lesson: check against the original.</p></div><div class="slot"><div class="frame"><section id="why-rust">
 <p class="eyebrow">Part 1 · Introduction</p>
 <h2>Why Rust for a legacy C codebase?</h2>
 <div class="cards">
@@ -300,7 +304,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <div class="callout fragment visible"><p class="callout-text">Rust forces <span class="hl">explicit</span> decisions.</p><p class="callout-sub">Decisions C never asked for: who owns what, what may be null, what may change.</p></div>
 
 </section>
-</div></div><div class="notes"><b>5. Why Rust for a legacy C codebase?</b><p>Keep this short; the audience needs no Rust knowledge. The point, on the click: Rust forces explicit decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.</p></div><div class="slot"><div class="frame"><section id="problem">
+</div></div><div class="notes"><b>6. Why Rust for a legacy C codebase?</b><p>Keep this short; the audience needs no Rust knowledge. The point, on the click: Rust forces explicit decisions C never asked for. That is what makes the conversion hard, and what makes the result trustworthy.</p></div><div class="slot"><div class="frame"><section id="problem">
 <p class="eyebrow">Part 1 · Introduction</p>
 <h2>The problem: 50,000 lines of legacy C</h2>
 <div class="cards">
@@ -310,7 +314,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>6. The problem: 50,000 lines of legacy C</b><p>The source is doomgeneric, the portable fork of the original DOOM source. About 42,000 non-blank, non-comment lines in the compiled C files plus headers. The hard part is not the size, it is the coupling: almost 1,000 globals and pointer-based data structures.</p></div><div class="slot"><div class="frame"><section id="three-questions" class="paper">
+</div></div><div class="notes"><b>7. The problem: 50,000 lines of legacy C</b><p>The source is doomgeneric, the portable fork of the original DOOM source. About 42,000 non-blank, non-comment lines in the compiled C files plus headers. The hard part is not the size, it is the coupling: almost 1,000 globals and pointer-based data structures.</p></div><div class="slot"><div class="frame"><section id="three-questions" class="paper">
 <p class="eyebrow">The real goal</p>
 <h2>Learn about AI-assisted code migration</h2>
 <div style="margin-top:56px">
@@ -320,13 +324,13 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>7. Learn about AI-assisted code migration</b><p>DOOM on a microcontroller was the excuse. The real question was about AI-assisted migration. Started in February 2026 as a hobby project.</p></div><div class="slot"><div class="frame"><section id="failed" class="center">
+</div></div><div class="notes"><b>8. Learn about AI-assisted code migration</b><p>DOOM on a microcontroller was the excuse. The real question was about AI-assisted migration. Started in February 2026 as a hobby project.</p></div><div class="slot"><div class="frame"><section id="failed" class="center">
 <p class="eyebrow">Part 2 · Repeated failure</p>
 <h1>I failed miserably at&nbsp;all&nbsp;three.</h1>
 <p class="lede">For months.</p>
 
 </section>
-</div></div><div class="notes"><b>8. I failed miserably at all three.</b><p>Pause here. Then go through the three failed attempts, about 3 minutes each.</p></div><div class="slot"><div class="frame"><section id="fail-whole">
+</div></div><div class="notes"><b>9. I failed miserably at all three.</b><p>Pause here. Then go through the three failed attempts, about 3 minutes each.</p></div><div class="slot"><div class="frame"><section id="fail-whole">
 <p class="eyebrow">Failed attempt #1 · Jan/Feb 2026</p>
 <h2>The whole repository at once</h2>
 <p class="lede">Too much context.</p>
@@ -338,7 +342,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="body rise" style="--i:3">At the time, small tools could already be rewritten in Rust this way. DOOM was just too big.</p>
 
 </section>
-</div></div><div class="notes"><b>9. The whole repository at once</b><p>January and February 2026. I used Codex and tried every model it offered, and burned way too many tokens doing it. No model got the codebase as a whole to come out as working Rust. Instead the AI wrote lots of stub functions (stand-ins that compile but don’t do the real work) and took every shortcut it could. Nothing could tell it that was wrong: “it compiles” was the only check, and a stub compiles. To be fair, the same approach already worked for small tools back then: give the AI a small program, get a working Rust rewrite. It was the size and coupling of DOOM that broke it. Key message: 50,000 tightly coupled lines do not fit in anyone’s head, human or model. A better model alone did not fix that.</p></div><div class="slot"><div class="frame"><section id="fail-files">
+</div></div><div class="notes"><b>10. The whole repository at once</b><p>January and February 2026. I used Codex and tried every model it offered, and burned way too many tokens doing it. No model got the codebase as a whole to come out as working Rust. Instead the AI wrote lots of stub functions (stand-ins that compile but don’t do the real work) and took every shortcut it could. Nothing could tell it that was wrong: “it compiles” was the only check, and a stub compiles. To be fair, the same approach already worked for small tools back then: give the AI a small program, get a working Rust rewrite. It was the size and coupling of DOOM that broke it. Key message: 50,000 tightly coupled lines do not fit in anyone’s head, human or model. A better model alone did not fix that.</p></div><div class="slot"><div class="frame"><section id="fail-files">
 <p class="eyebrow">Failed attempt #2 · March/April 2026</p>
 <h2>File by file</h2>
 <p class="lede">No coherence.</p>
@@ -349,7 +353,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>10. File by file</b><p>March and April 2026. Small, independent files translated fine. The codebase as a whole failed completely. Pointers confused the model most, above all the thinkers. Every thinker callback takes a void*; whether a thinker is a monster is decided by comparing its function pointer with P_MobjThinker and then casting it to mobj_t*; a removed thinker is marked by setting its function pointer to -1. None of that is in the types, it is a convention spread over many files, so a model looking at one file has to guess. Besides thinkers: linked lists, a custom allocator and raw WAD memory, none of which has a file-sized fix. The three reasons on the slide are what the later, successful attempt had to solve one by one.</p></div><div class="slot"><div class="frame"><section id="thinkers">
+</div></div><div class="notes"><b>11. File by file</b><p>March and April 2026. Small, independent files translated fine. The codebase as a whole failed completely. Pointers confused the model most, above all the thinkers. Every thinker callback takes a void*; whether a thinker is a monster is decided by comparing its function pointer with P_MobjThinker and then casting it to mobj_t*; a removed thinker is marked by setting its function pointer to -1. None of that is in the types, it is a convention spread over many files, so a model looking at one file has to guess. Besides thinkers: linked lists, a custom allocator and raw WAD memory, none of which has a file-sized fix. The three reasons on the slide are what the later, successful attempt had to solve one by one.</p></div><div class="slot"><div class="frame"><section id="thinkers">
 <p class="eyebrow">Thinkers · C versus Rust</p>
 <h3>The same check: is every other Keen dead?</h3>
 <p class="code bad" style="margin-top:24px">// C (p_enemy.c, A_KeenDie): compare the function pointer, then cast<br>for (th = thinkercap.next; th != &amp;thinkercap; th = th-&gt;next) {<br>&#160;&#160;&#160;&#160;if (th-&gt;function.acp1 != (actionf_p1)P_MobjThinker)<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;continue;<br>&#160;&#160;&#160;&#160;mo2 = (mobj_t *)th;<br>&#160;&#160;&#160;&#160;if (mo2 != mo &amp;&amp; mo2-&gt;type == mo-&gt;type &amp;&amp; mo2-&gt;health &gt; 0)<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;return;<br>}</p>
@@ -358,7 +362,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="note" style="position:absolute;left:1380px;top:200px;width:290px;text-align:right">Commander Keen, DOOM II</p>
 
 </section>
-</div></div><div class="notes"><b>11. The same check: is every other Keen dead?</b><p>Who is Keen? Commander Keen, the hero of id Software’s games before DOOM. DOOM II hides an easter egg in its secret level MAP32: Keen figures hang from the ceiling, and when you have shot all of them, a door opens to the exit. When the last Keen dies, a door opens; this loop checks whether any other Keen is still alive. In C, every thinker is a linked-list node with a void* callback. “Is this thinker a monster?” is answered by comparing its function pointer with P_MobjThinker, and then the node is cast to mobj_t*. A removed thinker is marked by setting its function pointer to -1. None of that is in the types: it is a convention you have to know, spread over many files. That is what confused the model when it worked file by file. In Rust the kind of thinker is an enum, ThinkerFn::Mobj, Door, Ceiling and so on, each with a callback that takes the right id type, and “removed” is ThinkerFn::Removed. The compiler checks it, and code like this just asks for the map objects. Honest caveat if asked: the Rust thinker runner is longer than the C one, one match arm per kind, and the kind is stored twice (in ThinkerFn and in the list’s payload), which could be merged later.</p></div><div class="slot"><div class="frame"><section id="fail-transpile">
+</div></div><div class="notes"><b>12. The same check: is every other Keen dead?</b><p>Who is Keen? Commander Keen, the hero of id Software’s games before DOOM. DOOM II hides an easter egg in its secret level MAP32: Keen figures hang from the ceiling, and when you have shot all of them, a door opens to the exit. When the last Keen dies, a door opens; this loop checks whether any other Keen is still alive. In C, every thinker is a linked-list node with a void* callback. “Is this thinker a monster?” is answered by comparing its function pointer with P_MobjThinker, and then the node is cast to mobj_t*. A removed thinker is marked by setting its function pointer to -1. None of that is in the types: it is a convention you have to know, spread over many files. That is what confused the model when it worked file by file. In Rust the kind of thinker is an enum, ThinkerFn::Mobj, Door, Ceiling and so on, each with a callback that takes the right id type, and “removed” is ThinkerFn::Removed. The compiler checks it, and code like this just asks for the map objects. Honest caveat if asked: the Rust thinker runner is longer than the C one, one match arm per kind, and the kind is stored twice (in ThinkerFn and in the list’s payload), which could be merged later.</p></div><div class="slot"><div class="frame"><section id="fail-transpile">
 <p class="eyebrow">Failed attempt #3 · August 2026</p>
 <h2>Write my own transpiler</h2>
 <p class="lede">Edge case soup.</p>
@@ -370,7 +374,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>12. Write my own transpiler</b><p>Aug 14 to Sep 5: first an own C parser, then a type checker and a Rust code generator, function by function. Good engineering, wrong shape of problem: every C function needed a new mechanism (switch fallthrough, pointer-as-cursor, …), and the renderer, WAD layer, sound and menus were untouched. I was building tooling for a problem an existing tool had already solved.</p></div><div class="slot"><div class="frame"><section id="missing" class="paper">
+</div></div><div class="notes"><b>13. Write my own transpiler</b><p>Aug 14 to Sep 5: first an own C parser, then a type checker and a Rust code generator, function by function. Good engineering, wrong shape of problem: every C function needed a new mechanism (switch fallthrough, pointer-as-cursor, …), and the renderer, WAD layer, sound and menus were untouched. I was building tooling for a problem an existing tool had already solved.</p></div><div class="slot"><div class="frame"><section id="missing" class="paper">
 <p class="eyebrow">Looking back</p>
 <h2>What was missing</h2>
 <div style="margin-top:56px">
@@ -380,13 +384,13 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>13. What was missing</b><p>Transition into Part 3. These three things map to: oracles, small steps, tools. In early 2026 the model was part of the problem too; by the successful attempt it no longer was, and these three things made the difference.</p></div><div class="slot"><div class="frame"><section id="success" class="accent center">
+</div></div><div class="notes"><b>14. What was missing</b><p>Transition into Part 3. These three things map to: oracles, small steps, tools. In early 2026 the model was part of the problem too; by the successful attempt it no longer was, and these three things made the difference.</p></div><div class="slot"><div class="frame"><section id="success" class="accent center">
 <p class="eyebrow">Part 3 · Success</p>
 <h1>Three weekends.<br>Less than $20.</h1>
 <p class="lede">And once the setup was right, the AI did it much better than I could.</p>
 
 </section>
-</div></div><div class="notes"><b>14. Three weekends.Less than $20.</b><p>The successful attempt started on September 5. About 20 minutes for this part, including the live demo.</p></div><div class="slot"><div class="frame"><section id="c2rust">
+</div></div><div class="notes"><b>15. Three weekends.Less than $20.</b><p>The successful attempt started on September 5. About 20 minutes for this part, including the live demo.</p></div><div class="slot"><div class="frame"><section id="c2rust">
 <p class="eyebrow">Step 1 · C2Rust</p>
 <h2>A tool does the mechanical part</h2>
 <p class="lede">c2rust translates C to Rust, line by line. Ugly, unsafe, and it runs.</p>
@@ -399,7 +403,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="note">Minor adjustments to the C code, done by AI, were necessary first, to make it suitable for c2rust.</p>
 
 </section>
-</div></div><div class="notes"><b>15. A tool does the mechanical part</b><p>Sep 5: first prompt 12:06, transpile committed 12:12, game running 12:20. Minor adjustments to the C code were necessary first, to make it suitable for c2rust: only two C idioms had to be fixed, masked out-of-bounds column reads, and signed integer overflow (release builds wrap like C). The goal was a rewrite in Rust, but that never meant I was not allowed to touch the C code: a small fix in the C source can save a lot of work on the Rust side. From here on the job is no longer translation, it is refactoring a running program. That changes everything.</p></div><div class="slot"><div class="frame"><section id="oracle">
+</div></div><div class="notes"><b>16. A tool does the mechanical part</b><p>Sep 5: first prompt 12:06, transpile committed 12:12, game running 12:20. Minor adjustments to the C code were necessary first, to make it suitable for c2rust: only two C idioms had to be fixed, masked out-of-bounds column reads, and signed integer overflow (release builds wrap like C). The goal was a rewrite in Rust, but that never meant I was not allowed to touch the C code: a small fix in the C source can save a lot of work on the Rust side. From here on the job is no longer translation, it is refactoring a running program. That changes everything.</p></div><div class="slot"><div class="frame"><section id="oracle">
 <p class="eyebrow">Step 2 · The oracle</p>
 <h2>Does it still behave exactly as before?</h2>
 <p class="lede">DOOM is deterministic. So: hash everything.</p>
@@ -412,7 +416,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="code good rise" style="--i:5;margin-top:40px">cargo test --release  →  about 10 seconds, yes or no</p>
 
 </section>
-</div></div><div class="notes"><b>16. Does it still behave exactly as before?</b><p>The most important thing in the repo. One wrong pixel or one extra random-number call changes a hash. It replaces trust with a check: nobody has to read 700k lines of diff. And it gives the AI a fast, objective feedback loop, which is what lets it work autonomously for hours. Technique for risky rewrites: record the expected values with the OLD code, then make the new code reproduce them; break one case on purpose to check the test can fail. Honest limit: the golden values come from the c2rust baseline, not from the original C.</p></div><div class="slot"><div class="frame"><section id="rng" hidden>
+</div></div><div class="notes"><b>17. Does it still behave exactly as before?</b><p>The most important thing in the repo. One wrong pixel or one extra random-number call changes a hash. It replaces trust with a check: nobody has to read 700k lines of diff. And it gives the AI a fast, objective feedback loop, which is what lets it work autonomously for hours. Technique for risky rewrites: record the expected values with the OLD code, then make the new code reproduce them; break one case on purpose to check the test can fail. Honest limit: the golden values come from the c2rust baseline, not from the original C.</p></div><div class="slot"><div class="frame"><section id="rng" hidden>
 <p class="eyebrow">Interlude · Randomness</p>
 <h2>DOOM’s random numbers come from a table</h2>
 <div style="display:flex;gap:32px;margin-top:32px">
@@ -423,7 +427,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="note rise" style="--i:4">How often each value 0–255 is in the table. Dashed: fair. <span style="color:#7FA7E8">■</span> 90 values never come up · <span style="color:#F06A2B">■</span> 65 come up 2–5 times</p>
 
 </section>
-</div></div><div class="notes"><b>17. DOOM’s random numbers come from a table</b><p>xkcd 221: the random number chosen by a fair dice roll. DOOM is not far off: P_Random just reads the next byte of a fixed table of 256 numbers, wrapping around. That is what makes DOOM deterministic: the same inputs give the same game, which is how demos are recorded as key presses only, and why the hash oracle works at all. One extra random call anywhere and every later number shifts, so the hashes change. And the table is not even fair: 90 of the 256 values never come up, 101 come up once, and 65 come up two to five times (145 five times). Its average is about 128 though, so for damage rolls nobody notices.</p></div><div class="slot"><div class="frame"><section id="rng-xkcd">
+</div></div><div class="notes"><b>18. DOOM’s random numbers come from a table</b><p>xkcd 221: the random number chosen by a fair dice roll. DOOM is not far off: P_Random just reads the next byte of a fixed table of 256 numbers, wrapping around. That is what makes DOOM deterministic: the same inputs give the same game, which is how demos are recorded as key presses only, and why the hash oracle works at all. One extra random call anywhere and every later number shifts, so the hashes change. And the table is not even fair: 90 of the 256 values never come up, 101 come up once, and 65 come up two to five times (145 five times). Its average is about 128 though, so for damage rolls nobody notices.</p></div><div class="slot"><div class="frame"><section id="rng-xkcd">
 <p class="eyebrow">Interlude · Randomness</p>
 <h2>DOOM’s random numbers come from a table</h2>
 <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
@@ -432,7 +436,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>18. DOOM’s random numbers come from a table</b><p>xkcd 221: the random number chosen by a fair dice roll. DOOM is not far off: P_Random just reads the next byte of a fixed table of 256 numbers, wrapping around. That is what makes DOOM deterministic: the same inputs give the same game, which is how demos are recorded as key presses only, and why the hash oracle works at all. One extra random call anywhere and every later number shifts, so the hashes change. And the table is not even fair: 90 of the 256 values never come up, 101 come up once, and 65 come up two to five times (145 five times). Its average is about 128 though, so for damage rolls nobody notices.</p></div><div class="slot"><div class="frame"><section id="small-steps">
+</div></div><div class="notes"><b>19. DOOM’s random numbers come from a table</b><p>xkcd 221: the random number chosen by a fair dice roll. DOOM is not far off: P_Random just reads the next byte of a fixed table of 256 numbers, wrapping around. That is what makes DOOM deterministic: the same inputs give the same game, which is how demos are recorded as key presses only, and why the hash oracle works at all. One extra random call anywhere and every later number shifts, so the hashes change. And the table is not even fair: 90 of the 256 values never come up, 101 come up once, and 65 come up two to five times (145 five times). Its average is about 128 though, so for damage rolls nobody notices.</p></div><div class="slot"><div class="frame"><section id="small-steps">
 <p class="eyebrow">Step 3 · Small steps</p>
 <h2>One PR, one idea, hashes unchanged</h2>
 <div class="cards">
@@ -451,7 +455,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>19. One PR, one idea, hashes unchanged</b><p>Every step kept the game running and the hashes identical, plus no new compiler warnings. Example: moving all 985 global variables into one GameState struct took about 96 small “bridge collapse” PRs. Session time is elapsed time with sessions and sub-agents often running in parallel, not hours of my typing.</p></div><div class="slot"><div class="frame"><section id="what-we-did">
+</div></div><div class="notes"><b>20. One PR, one idea, hashes unchanged</b><p>Every step kept the game running and the hashes identical, plus no new compiler warnings. Example: moving all 985 global variables into one GameState struct took about 96 small “bridge collapse” PRs. Session time is elapsed time with sessions and sub-agents often running in parallel, not hours of my typing.</p></div><div class="slot"><div class="frame"><section id="what-we-did">
 <p class="eyebrow">Step 3 · Small steps, in order</p>
 <h2>What we actually did</h2>
 <div class="cards two" style="margin-top:48px;align-items:start">
@@ -478,7 +482,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>20. What we actually did</b><p>Roughly in order; tracks overlapped. Left: getting to safe Rust. After c2rust (Sep 5): strings to &amp;str, boolean to bool, duplicate types merged. On Sep 6 the thinker/action union became the StateAction and ThinkerFn enums. Then the globals: file by file, each file’s static mut variables became that file’s part of one GameState struct, first reached through a global accessor (the “bridge”), about 50 phases. Then the “bridge collapse”: &amp;mut GameState passed down from main as a function argument, about 96 PRs, done Sep 12; 985 static mut variables to zero. Pointers mostly became typed indices rather than references: arena ids for map objects and thinkers, Vec indices, lump numbers; intrusive linked lists became Vecs and the zone allocator was deleted. extern &quot;C&quot; callbacks became safe fn pointers. Sep 18, the unsafe sprint: 21,000 unsafe lines to 198, and deny(unsafe_code) on. Right: making it Rust, and taking it places. Wrappers like Fixed (with * and / operators) and Angle instead of raw integers; Rust enums for the C enums including the big sprite, state and mobj tables (strictly, that started on Sep 12); a shared clippy lint table, unwrap forbidden, 43 long functions split. The engine went no_std behind DoomPlatform and DoomFileSystem traits, which made the microcontroller and the browser two small implementations. Then sound (effects and OPL music), and a performance fix that removed two copies per frame.</p></div><div class="slot"><div class="frame"><section id="unsafe-chart">
+</div></div><div class="notes"><b>21. What we actually did</b><p>Roughly in order; tracks overlapped. Left: getting to safe Rust. After c2rust (Sep 5): strings to &amp;str, boolean to bool, duplicate types merged. On Sep 6 the thinker/action union became the StateAction and ThinkerFn enums. Then the globals: file by file, each file’s static mut variables became that file’s part of one GameState struct, first reached through a global accessor (the “bridge”), about 50 phases. Then the “bridge collapse”: &amp;mut GameState passed down from main as a function argument, about 96 PRs, done Sep 12; 985 static mut variables to zero. Pointers mostly became typed indices rather than references: arena ids for map objects and thinkers, Vec indices, lump numbers; intrusive linked lists became Vecs and the zone allocator was deleted. extern &quot;C&quot; callbacks became safe fn pointers. Sep 18, the unsafe sprint: 21,000 unsafe lines to 198, and deny(unsafe_code) on. Right: making it Rust, and taking it places. Wrappers like Fixed (with * and / operators) and Angle instead of raw integers; Rust enums for the C enums including the big sprite, state and mobj tables (strictly, that started on Sep 12); a shared clippy lint table, unwrap forbidden, 43 long functions split. The engine went no_std behind DoomPlatform and DoomFileSystem traits, which made the microcontroller and the browser two small implementations. Then sound (effects and OPL music), and a performance fix that removed two copies per frame.</p></div><div class="slot"><div class="frame"><section id="unsafe-chart">
 <p class="eyebrow">Unsafe lines over time</p>
 <h2>From 48,430 unsafe lines to zero</h2>
 <div class="chart">
@@ -506,7 +510,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>21. From 48,430 unsafe lines to zero</b><p>Each drop came from a different technique: globals into one GameState, raw pointers into typed arena indices, Vecs instead of the zone allocator, and finally a one-day sprint on Sep 18 (10 PRs) that took about 21,000 unsafe lines to 198. The 198 left are the X11 window glue (real FFI to Xlib). The engine has #![deny(unsafe_code)] on, so the compiler enforces the zero. Fun fact: the unsafe SHARE went up on Sep 6 (33 % to 69 %) because the boilerplate was deleted first.</p></div><div class="slot"><div class="frame"><section id="tools">
+</div></div><div class="notes"><b>22. From 48,430 unsafe lines to zero</b><p>Each drop came from a different technique: globals into one GameState, raw pointers into typed arena indices, Vecs instead of the zone allocator, and finally a one-day sprint on Sep 18 (10 PRs) that took about 21,000 unsafe lines to 198. The 198 left are the X11 window glue (real FFI to Xlib). The engine has #![deny(unsafe_code)] on, so the compiler enforces the zero. Fun fact: the unsafe SHARE went up on Sep 6 (33 % to 69 %) because the boilerplate was deleted first.</p></div><div class="slot"><div class="frame"><section id="tools">
 <p class="eyebrow">Tools and AI skills</p>
 <h2>A setup the AI can work in</h2>
 <div class="cards two" style="gap:24px">
@@ -518,7 +522,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="lede rise" style="--i:5;margin-top:48px">Standing rule: “continue until done”. The bar never moves.</p>
 
 </section>
-</div></div><div class="notes"><b>22. A setup the AI can work in</b><p>The bar: identical hashes, no new warnings, one PR per step, stacked PRs merged in order. Lesson from the notes: my own big status file grew to 134 KB and went stale; short per-topic notes and the PR trail stayed trustworthy. Concrete examples worth showing: the oracle script that hashed the whole world state (later a cargo test), and a call-graph script that listed which unsafe functions call no other unsafe function, so the conversion could go leaves first, layer by layer, instead of file by file.</p></div><div class="slot"><div class="frame"><section id="c-bugs" class="paper">
+</div></div><div class="notes"><b>23. A setup the AI can work in</b><p>The bar: identical hashes, no new warnings, one PR per step, stacked PRs merged in order. Lesson from the notes: my own big status file grew to 134 KB and went stale; short per-topic notes and the PR trail stayed trustworthy. Concrete examples worth showing: the oracle script that hashed the whole world state (later a cargo test), and a call-graph script that listed which unsafe functions call no other unsafe function, so the conversion could go leaves first, layer by layer, instead of file by file.</p></div><div class="slot"><div class="frame"><section id="c-bugs" class="paper">
 <p class="eyebrow">Found on the way</p>
 <h2>Things C got away with</h2>
 <div class="cards">
@@ -550,7 +554,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>23. Things C got away with</b><p>The function-pointer one is the best story: about 74 action functions declared with empty parentheses, stored through a no-argument pointer, called with one or two arguments. Works only because x86 calling conventions don’t care. Rust forced each function to say what it takes, and that is what made the same engine portable to a chip with a different ABI. The tri-state bool was caught before merge; the rule “grep for memset with a non-zero fill before making a field bool” came out of it.</p><p>CLICK: the remark fades in over the slide. Don’t let the slide sound like criticism of id Software. That code shipped, ran on the PCs of 1993, and earned a lot of money. Relying on behaviour that works on every machine you actually ship to is a margin you chose, not a bug you missed. Rust moves the edge: the compiler now checks the margin for you, which is what made a microcontroller and a browser possible. But the lesson stays the same: work at the edge, keep a margin, don’t chase perfect.</p></div><div class="slot"><div class="frame"><section id="expectations" class="center">
+</div></div><div class="notes"><b>24. Things C got away with</b><p>The function-pointer one is the best story: about 74 action functions declared with empty parentheses, stored through a no-argument pointer, called with one or two arguments. Works only because x86 calling conventions don’t care. Rust forced each function to say what it takes, and that is what made the same engine portable to a chip with a different ABI. The tri-state bool was caught before merge; the rule “grep for memset with a non-zero fill before making a field bool” came out of it.</p><p>CLICK: the remark fades in over the slide. Don’t let the slide sound like criticism of id Software. That code shipped, ran on the PCs of 1993, and earned a lot of money. Relying on behaviour that works on every machine you actually ship to is a margin you chose, not a bug you missed. Rust moves the edge: the compiler now checks the margin for you, which is what made a microcontroller and a browser possible. But the lesson stays the same: work at the edge, keep a margin, don’t chase perfect.</p></div><div class="slot"><div class="frame"><section id="expectations" class="center">
 <p class="eyebrow">Good enough?</p>
 <h1>Time to re-align our&nbsp;expectations.</h1>
 <div class="cards two" style="margin-top:72px">
@@ -559,7 +563,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>24. Time to re-align our expectations.</b><p>Picks up the overlay from the slide before. Our idea of “good” has moved: what id Software shipped in 1993 would not pass a code review today, and that is fine, standards rise. But the same applies the other way: AI-written code does not need to meet the standard we set for hand-written code in 2020. Like DOOM, it needs to work, with a safety margin: tests, oracles, a compiler that checks for you. Right now, while the tools change this fast, we have to re-align what we expect, neither the old bar nor perfection.</p></div><div class="slot"><div class="frame"><section id="performance">
+</div></div><div class="notes"><b>25. Time to re-align our expectations.</b><p>Picks up the overlay from the slide before. Our idea of “good” has moved: what id Software shipped in 1993 would not pass a code review today, and that is fine, standards rise. But the same applies the other way: AI-written code does not need to meet the standard we set for hand-written code in 2020. Like DOOM, it needs to work, with a safety margin: tests, oracles, a compiler that checks for you. Right now, while the tools change this fast, we have to re-align what we expect, neither the old bar nor perfection.</p></div><div class="slot"><div class="frame"><section id="performance">
 <p class="eyebrow">Benchmark · desktop</p>
 <h2>Faster than the C original</h2>
 <p class="lede">It was 13 % slower, until profiling found two per-frame copies.</p>
@@ -572,7 +576,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="note">CPU cycles (user space, perf stat) for -timedemo demo1, 5,026 tics, pinned to one core. Best of several runs. Lower is better.</p>
 
 </section>
-</div></div><div class="notes"><b>25. Faster than the C original</b><p>The first wall-clock measurement said Rust was about 13 % slower. Profiling showed why: every frame allocated and zeroed a fresh 1 MB buffer, converted into it, repacked it, and the X11 layer copied it once more. C converts straight into the screen buffer. One PR (#502) removed both copies, and the frame hashes passing unchanged proved not one pixel changed. Caveat: this machine is noisy, so the ranges are best-of-several. Binary size is not a fair comparison (Rust links std statically).</p></div><div class="slot"><div class="frame"><section id="esp32">
+</div></div><div class="notes"><b>26. Faster than the C original</b><p>The first wall-clock measurement said Rust was about 13 % slower. Profiling showed why: every frame allocated and zeroed a fresh 1 MB buffer, converted into it, repacked it, and the X11 layer copied it once more. C converts straight into the screen buffer. One PR (#502) removed both copies, and the frame hashes passing unchanged proved not one pixel changed. Caveat: this machine is noisy, so the ranges are best-of-several. Binary size is not a fair comparison (Rust links std statically).</p></div><div class="slot"><div class="frame"><section id="esp32">
 <p class="eyebrow">Benchmark · microcontroller</p>
 <h2>On the ESP32-S3: 2.9 → 29 fps</h2>
 <p class="lede">Same engine crate, compiled for Xtensa unchanged.</p>
@@ -587,14 +591,14 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </table>
 
 </section>
-</div></div><div class="notes"><b>26. On the ESP32-S3: 2.9 → 29 fps</b><p>DOOM’s game clock runs at 35 tics per second, so ~29 fps is close to the ceiling. Only one engine change was made for the chip: #[inline(never)] on five constructors, because the Xtensa linker ran out of literal range. The full commercial game does not fit; the shareware episode does.</p></div><div class="slot"><div class="frame"><section id="code-quality">
+</div></div><div class="notes"><b>27. On the ESP32-S3: 2.9 → 29 fps</b><p>DOOM’s game clock runs at 35 tics per second, so ~29 fps is close to the ceiling. Only one engine change was made for the chip: #[inline(never)] on five constructors, because the Xtensa linker ran out of literal range. The full commercial game does not fit; the shareware episode does.</p></div><div class="slot"><div class="frame"><section id="code-quality">
 <p class="eyebrow">Code quality</p>
 <h3>The same function: c2rust output on Sep 5, and today</h3>
 <p class="code bad" style="margin-top:32px">// c2rust output<br>pub unsafe extern "C" fn P_Thrust(<br>&#160;&#160;&#160;&#160;mut player: *mut player_t,<br>&#160;&#160;&#160;&#160;mut angle: angle_t,<br>&#160;&#160;&#160;&#160;mut move_0: fixed_t,<br>) {<br>&#160;&#160;&#160;&#160;angle &gt;&gt;= ANGLETOFINESHIFT;<br>&#160;&#160;&#160;&#160;(*(*player).mo).momx += FixedMul(move_0, *finecosine.offset(angle as isize));<br>&#160;&#160;&#160;&#160;(*(*player).mo).momy += FixedMul(move_0, finesine[angle as usize]);<br>}</p>
 <p class="code good" style="margin-top:24px">// today<br>pub fn p_thrust(p_mobj: &amp;mut PMobjState, mo: MobjId, angle: Angle, amount: Fixed) {<br>&#160;&#160;&#160;&#160;let mo = p_mobj.mo_mut(mo);<br>&#160;&#160;&#160;&#160;mo.momx += amount * angle.cos();<br>&#160;&#160;&#160;&#160;mo.momy += amount * angle.sin();<br>}</p>
 
 </section>
-</div></div><div class="notes"><b>27. The same function: c2rust output on Sep 5, and today</b><p>Walk through it: raw pointers became a typed id (MobjId) into an arena; the function only gets the part of the state it needs (PMobjState), not the whole game; Angle and Fixed are their own types, so the angle knows its own sine and cosine and fixed-point multiplication is just *; no unsafe, no C ABI, Rust naming. Same behaviour: the oracle hashes are identical. Detail if asked: fixed-point multiplication rounds, so it is not associative; the rewrite of all 126 FixedMul calls kept the original grouping wherever it matters.</p></div><div class="slot"><div class="frame"><section id="numbers">
+</div></div><div class="notes"><b>28. The same function: c2rust output on Sep 5, and today</b><p>Walk through it: raw pointers became a typed id (MobjId) into an arena; the function only gets the part of the state it needs (PMobjState), not the whole game; Angle and Fixed are their own types, so the angle knows its own sine and cosine and fixed-point multiplication is just *; no unsafe, no C ABI, Rust naming. Same behaviour: the oracle hashes are identical. Detail if asked: fixed-point multiplication rounds, so it is not associative; the rewrite of all 126 FixedMul calls kept the original grouping wherever it matters.</p></div><div class="slot"><div class="frame"><section id="numbers">
 <p class="eyebrow">Code quality</p>
 <h2>Start versus today</h2>
 <table style="margin-top:56px;font-size:32px">
@@ -608,7 +612,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="lede">The engine is #![no_std] and #![deny(unsafe_code)].</p>
 
 </section>
-</div></div><div class="notes"><b>28. Start versus today</b><p>Lines are non-blank, non-comment; treat them as rough, since data-table layout alone moved the count by 13k lines in one commit. The cast count is from Sep 6 and the warning baseline from early in the refactor. What is left: the X11 glue still has unsafe (real Xlib FFI), and there are ~225 unwrap() calls and ~90 panics that mirror the original I_Error.</p></div><div class="slot"><div class="frame"><section id="demo" class="center">
+</div></div><div class="notes"><b>29. Start versus today</b><p>Lines are non-blank, non-comment; treat them as rough, since data-table layout alone moved the count by 13k lines in one commit. The cast count is from Sep 6 and the warning baseline from early in the refactor. What is left: the X11 glue still has unsafe (real Xlib FFI), and there are ~225 unwrap() calls and ~90 panics that mirror the original I_Error.</p></div><div class="slot"><div class="frame"><section id="demo" class="center">
 <p class="eyebrow">Live demo</p>
 <h1>Let’s play.</h1>
 <div class="cards two">
@@ -617,13 +621,13 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>29. Let’s play.</b><p>About 5 minutes. Board: check it is charged and on the venue Wi-Fi (or its own access point “CoreS3-DOOM”). Do NOT quit the game from the menu: quitting powers the board off. Fallback: ~/Videos/doom2rust-browser-demo.mp4 (2 min of the browser build: title screen and the attract-mode demos, with sound). Browser: the shareware WAD is built in; a WAD file can be dropped on the page. The QR code on the slide opens https://voelklmichael.github.io/Doom2Rust/, so the audience can play along on their phones.</p></div><div class="slot"><div class="frame"><section id="north-star" class="center">
+</div></div><div class="notes"><b>30. Let’s play.</b><p>About 5 minutes. Board: check it is charged and on the venue Wi-Fi (or its own access point “CoreS3-DOOM”). Do NOT quit the game from the menu: quitting powers the board off. Fallback: ~/Videos/doom2rust-browser-demo.mp4 (2 min of the browser build: title screen and the attract-mode demos, with sound). Browser: the shareware WAD is built in; a WAD file can be dropped on the page. The QR code on the slide opens https://voelklmichael.github.io/Doom2Rust/, so the audience can play along on their phones.</p></div><div class="slot"><div class="frame"><section id="north-star" class="center">
 <p class="eyebrow">Part 4 · Outlook</p>
 <p class="quote">“One engineer, one month, one million lines of code.”</p>
 <p class="lede">Galen Hunt, Distinguished Engineer at Microsoft, on LinkedIn, December 2025</p>
 
 </section>
-</div></div><div class="notes"><b>30. “One engineer, one month, one million lines of code.”</b><p>About 6 minutes for Part 4. Source: Galen Hunt’s LinkedIn post (December 2025) about using AI and algorithms to translate C and C++ to Rust at scale: “Our North Star is ‘1 engineer, 1 month, 1 million lines of code’.” Context worth knowing if asked: the press turned it into “Microsoft rewrites Windows in Rust by 2030”; the post was edited afterwards, and Microsoft said it has no plans to rewrite Windows with AI. Read the quote out, then compare with this project on the next slide.</p></div><div class="slot"><div class="frame"><section id="how-close">
+</div></div><div class="notes"><b>31. “One engineer, one month, one million lines of code.”</b><p>About 6 minutes for Part 4. Source: Galen Hunt’s LinkedIn post (December 2025) about using AI and algorithms to translate C and C++ to Rust at scale: “Our North Star is ‘1 engineer, 1 month, 1 million lines of code’.” Context worth knowing if asked: the press turned it into “Microsoft rewrites Windows in Rust by 2030”; the post was edited afterwards, and Microsoft said it has no plans to rewrite Windows with AI. Read the quote out, then compare with this project on the next slide.</p></div><div class="slot"><div class="frame"><section id="how-close">
 <p class="eyebrow">Project North Star</p>
 <h2>How close are we?</h2>
 <div class="cards two">
@@ -633,7 +637,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="lede rise" style="--i:3">Not close, but much closer than most developers believe.</p>
 
 </section>
-</div></div><div class="notes"><b>31. How close are we?</b><p>The numbers: this project did about 50,000 lines in about 89 hours of measured session time, roughly 560 lines per hour. The North Star is 1,000,000 lines in a month of about 160 working hours, roughly 6,250 lines per hour. That is a gap of about 11×. Counted in calendar time instead (12 days for 50,000 lines, about 125,000 lines per month), the gap is about 8×. So: roughly an order of magnitude away, for one person. And the North Star is about C++, which brings classes, templates and inheritance that plain C does not have. What would have to scale: the oracle (one per codebase, and most codebases are not deterministic like DOOM), review of hundreds of PRs, and cost; this project used about 25,000 tool calls in the final attempt alone.</p></div><div class="slot"><div class="frame"><section id="developers">
+</div></div><div class="notes"><b>32. How close are we?</b><p>The numbers: this project did about 50,000 lines in about 89 hours of measured session time, roughly 560 lines per hour. The North Star is 1,000,000 lines in a month of about 160 working hours, roughly 6,250 lines per hour. That is a gap of about 11×. Counted in calendar time instead (12 days for 50,000 lines, about 125,000 lines per month), the gap is about 8×. So: roughly an order of magnitude away, for one person. And the North Star is about C++, which brings classes, templates and inheritance that plain C does not have. What would have to scale: the oracle (one per codebase, and most codebases are not deterministic like DOOM), review of hundreds of PRs, and cost; this project used about 25,000 tool calls in the final attempt alone.</p></div><div class="slot"><div class="frame"><section id="developers">
 <p class="eyebrow">Value of developers</p>
 <h2>What the developer still did</h2>
 <div class="cards">
@@ -643,7 +647,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>32. What the developer still did</b><p>The third one: on Sep 11 the AI closed the global-state track, calling the last accessor “permanent” because of supposed C-ABI constraints. None of them were real. I asked to reopen it; the next session audited from scratch and finished it. Lesson: a “done” is only as good as the audit behind it. The AI also misjudged in the other direction: it estimated the allocator removal as “hundreds of call sites”, and it was about 30.</p></div><div class="slot"><div class="frame"><section id="estimation" class="paper">
+</div></div><div class="notes"><b>33. What the developer still did</b><p>The third one: on Sep 11 the AI closed the global-state track, calling the last accessor “permanent” because of supposed C-ABI constraints. None of them were real. I asked to reopen it; the next session audited from scratch and finished it. Lesson: a “done” is only as good as the audit behind it. The AI also misjudged in the other direction: it estimated the allocator removal as “hundreds of call sites”, and it was about 30.</p></div><div class="slot"><div class="frame"><section id="estimation" class="paper">
 <p class="eyebrow">Project timeline estimation in 2026</p>
 <h2>Impossible</h2>
 <table style="margin-top:56px;font-size:32px">
@@ -655,7 +659,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 <p class="lede">The estimates were wrong in both directions.</p>
 
 </section>
-</div></div><div class="notes"><b>33. Impossible</b><p>All three estimates came from the AI, and all were made with care. The work is so much faster, and its shape so different from what we are used to, that our intuition for “how long” no longer works. What that means for planning: don’t trust one number up front. Cut the work into small steps that can each be verified, and estimate again after every few of them.</p></div><div class="slot"><div class="frame"><section id="learn-ai">
+</div></div><div class="notes"><b>34. Impossible</b><p>All three estimates came from the AI, and all were made with care. The work is so much faster, and its shape so different from what we are used to, that our intuition for “how long” no longer works. What that means for planning: don’t trust one number up front. Cut the work into small steps that can each be verified, and estimate again after every few of them.</p></div><div class="slot"><div class="frame"><section id="learn-ai">
 <p class="eyebrow">Takeaways</p>
 <h2>Should you learn to use AI?</h2>
 <p class="lede">Yes. Learn the setup, not the prompt.</p>
@@ -666,7 +670,7 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>34. Should you learn to use AI?</b><p>Close the loop to the three questions from the start. Could the AI do it on its own? Not without the setup. Could I get the AI to do it at all? Yes, once I stopped asking for translation and started building checks. Could the AI do it better than I could? With the setup: yes, much better.</p></div><div class="slot"><div class="frame"><section id="thanks" class="center">
+</div></div><div class="notes"><b>35. Should you learn to use AI?</b><p>Close the loop to the three questions from the start. Could the AI do it on its own? Not without the setup. Could I get the AI to do it at all? Yes, once I stopped asking for translation and started building checks. Could the AI do it better than I could? With the setup: yes, much better.</p></div><div class="slot"><div class="frame"><section id="thanks" class="center">
 <p class="eyebrow">Questions</p>
 <h1>Thank you.</h1>
 <div class="cards two">
@@ -675,4 +679,4 @@ body { background: #2b2722; padding: 32px; font-family: Inter, Arial, sans-serif
 </div>
 
 </section>
-</div></div><div class="notes"><b>35. Thank you.</b><p>About 4 minutes of questions.</p></div></body></html>
+</div></div><div class="notes"><b>36. Thank you.</b><p>About 4 minutes of questions.</p></div></body></html>

@@ -6,7 +6,7 @@
   "title": "Doom2Rust: How to Convert a Legacy C Codebase to Safe Rust",
   "cover": "cover",
   "order": [
-    "cover", "about", "not-a-rewrite", "mcu", "why-rust", "problem", "three-questions",
+    "loop", "cover", "about", "not-a-rewrite", "mcu", "why-rust", "problem", "three-questions",
     "failed", "fail-whole", "fail-files", "thinkers", "fail-transpile", "missing",
     "success", "c2rust", "oracle", "rng", "rng-xkcd", "small-steps", "what-we-did", "unsafe-chart", "tools", "c-bugs", "expectations",
     "performance", "esp32", "code-quality", "numbers", "demo",
@@ -14,7 +14,7 @@
     "thanks"
   ],
   "sections": {
-    "s0": {"description": "Title", "start": "cover"},
+    "s0": {"description": "Pre-talk loop and title", "start": "loop"},
     "s1": {"description": "Introduction (~5 min): the microcontroller, why Rust, the 50k-line problem, the three questions", "start": "mcu"},
     "s2": {"description": "Repeated failure (~10 min): whole repository, file by file, own transpiler, and what was missing", "start": "failed"},
     "s3": {"description": "Success (~20 min incl. demo): c2rust, the oracle, small steps, tools, results and the live demo", "start": "success"},
