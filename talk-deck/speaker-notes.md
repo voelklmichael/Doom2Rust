@@ -144,6 +144,10 @@ All three estimates came from the AI, and all were made with care. The work is s
 
 Close the loop to the three questions from the start. Could the AI do it on its own? Not without the setup. Could I get the AI to do it at all? Yes, once I stopped asking for translation and started building checks. Could the AI do it better than I could? With the setup: yes, much better.
 
-## 36. Thank you.
+## 36. The code is open. Have a go.
+
+Invite the audience to pick it up. Try it yourself: play in the browser (QR code on the next slide), build it on Linux, or flash a CoreS3. Improve the graphics. Improve the sound. Translate it: the same approach, with an oracle and small steps, works for other languages too.
+
+## 37. Thank you.
 
 About 4 minutes of questions.

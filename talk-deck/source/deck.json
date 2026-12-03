@@ -10,7 +10,7 @@
     "failed", "fail-whole", "fail-files", "thinkers", "fail-transpile", "missing",
     "success", "c2rust", "oracle", "rng", "rng-xkcd", "small-steps", "what-we-did", "unsafe-chart", "tools", "c-bugs", "expectations",
     "performance", "esp32", "code-quality", "numbers", "demo",
-    "north-star", "how-close", "developers", "estimation", "learn-ai",
+    "north-star", "how-close", "developers", "estimation", "learn-ai", "your-turn",
     "thanks"
   ],
   "sections": {
