@@ -1,0 +1,27 @@
+<section id="what-we-did">
+<p class="eyebrow">Step 3 · Small steps, in order</p>
+<h2>What we actually did</h2>
+<div class="cards two" style="margin-top:48px;align-items:start">
+<div class="card tight rise" style="--i:1"><h3>To safe Rust · Sep 5–18</h3>
+<ol class="card-text" style="padding-left:36px;margin:0">
+<li>c2rust, after two small C fixes</li>
+<li>Clean-up: strings, bools, duplicate types</li>
+<li>Thinkers and actions become enums</li>
+<li>Each file’s globals → its part of one GameState</li>
+<li>Pass &amp;mut GameState down from main</li>
+<li>Pointers → typed indices, lists → Vec</li>
+<li>Safe callbacks, then the unsafe sprint</li>
+</ol></div>
+<div class="card tight rise" style="--i:2"><h3>Then · Sep 19 onwards</h3>
+<ul class="card-text" style="padding-left:36px;margin:0">
+<li>Type wrappers: Fixed, Angle, typed ids</li>
+<li>Rust enums for C enums and big tables</li>
+<li>Lints, no unwrap, long functions split</li>
+<li>no_std engine behind platform traits</li>
+<li>ESP32-S3 (Xtensa) and WebAssembly</li>
+<li>Sound effects and music</li>
+<li>Two per-frame copies removed</li>
+</ul></div>
+</div>
+<aside>Roughly in order; tracks overlapped. Left: getting to safe Rust. After c2rust (Sep 5): strings to &amp;str, boolean to bool, duplicate types merged. On Sep 6 the thinker/action union became the StateAction and ThinkerFn enums. Then the globals: file by file, each file’s static mut variables became that file’s part of one GameState struct, first reached through a global accessor (the “bridge”), about 50 phases. Then the “bridge collapse”: &amp;mut GameState passed down from main as a function argument, about 96 PRs, done Sep 12; 985 static mut variables to zero. Pointers mostly became typed indices rather than references: arena ids for map objects and thinkers, Vec indices, lump numbers; intrusive linked lists became Vecs and the zone allocator was deleted. extern "C" callbacks became safe fn pointers. Sep 18, the unsafe sprint: 21,000 unsafe lines to 198, and deny(unsafe_code) on. Right: making it Rust, and taking it places. Wrappers like Fixed (with * and / operators) and Angle instead of raw integers; Rust enums for the C enums including the big sprite, state and mobj tables (strictly, that started on Sep 12); a shared clippy lint table, unwrap forbidden, 43 long functions split. The engine went no_std behind DoomPlatform and DoomFileSystem traits, which made the microcontroller and the browser two small implementations. Then sound (effects and OPL music), and a performance fix that removed two copies per frame.</aside>
+</section>

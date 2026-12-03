@@ -1,0 +1,14 @@
+<section id="numbers">
+<p class="eyebrow">Code quality</p>
+<h2>Start versus today</h2>
+<table style="margin-top:56px;font-size:32px">
+<tr><th style="width:40%">Measure</th><th style="width:25%">c2rust output</th><th>Today</th></tr>
+<tr><td>Lines of Rust in the engine</td><td>145,160</td><td>42,668 (the C had ~42,200)</td></tr>
+<tr><td>Unsafe lines</td><td>48,430</td><td>0 in the engine</td></tr>
+<tr><td>Global mutable variables</td><td>985</td><td>0</td></tr>
+<tr><td>as casts</td><td>~50,000</td><td>~5,300</td></tr>
+<tr><td>Compiler warnings</td><td>113</td><td>0</td></tr>
+</table>
+<p class="lede">The engine is #![no_std] and #![deny(unsafe_code)].</p>
+<aside>Lines are non-blank, non-comment; treat them as rough, since data-table layout alone moved the count by 13k lines in one commit. The cast count is from Sep 6 and the warning baseline from early in the refactor. What is left: the X11 glue still has unsafe (real Xlib FFI), and there are ~225 unwrap() calls and ~90 panics that mirror the original I_Error.</aside>
+</section>

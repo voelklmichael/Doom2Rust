@@ -1,0 +1,12 @@
+<section id="tools">
+<p class="eyebrow">Tools and AI skills</p>
+<h2>A setup the AI can work in</h2>
+<div class="cards two" style="gap:24px">
+<div class="card tight rise" style="--i:1"><h3>Sub-agents</h3><p class="card-text">parallel work, each with a clean context</p></div>
+<div class="card tight rise" style="--i:2"><h3>Skills</h3><p class="card-text">reusable recipes: build, verify, open a PR</p></div>
+<div class="card tight rise" style="--i:3"><h3>Worktrees</h3><p class="card-text">parallel branches, no stepping on toes</p></div>
+<div class="card tight rise" style="--i:4"><h3>Memory notes</h3><p class="card-text">one fact per file, survives context resets</p></div>
+</div>
+<p class="lede rise" style="--i:5;margin-top:48px">Standing rule: “continue until done”. The bar never moves.</p>
+<aside>The bar: identical hashes, no new warnings, one PR per step, stacked PRs merged in order. Lesson from the notes: my own big status file grew to 134 KB and went stale; short per-topic notes and the PR trail stayed trustworthy. Concrete examples worth showing: the oracle script that hashed the whole world state (later a cargo test), and a call-graph script that listed which unsafe functions call no other unsafe function, so the conversion could go leaves first, layer by layer, instead of file by file.</aside>
+</section>

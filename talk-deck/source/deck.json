@@ -1,0 +1,30 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-26T12:00:00Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "Doom2Rust: How to Convert a Legacy C Codebase to Safe Rust",
+  "cover": "cover",
+  "order": [
+    "cover", "about", "mcu", "why-rust", "problem", "three-questions",
+    "failed", "fail-whole", "fail-files", "thinkers", "fail-transpile", "missing",
+    "success", "c2rust", "oracle", "rng", "rng-xkcd", "small-steps", "what-we-did", "unsafe-chart", "tools", "c-bugs", "expectations",
+    "performance", "esp32", "code-quality", "numbers", "demo",
+    "north-star", "how-close", "developers", "estimation", "learn-ai",
+    "thanks"
+  ],
+  "sections": {
+    "s0": {"description": "Title", "start": "cover"},
+    "s1": {"description": "Introduction (~5 min): the microcontroller, why Rust, the 50k-line problem, the three questions", "start": "mcu"},
+    "s2": {"description": "Repeated failure (~10 min): whole repository, file by file, own transpiler, and what was missing", "start": "failed"},
+    "s3": {"description": "Success (~20 min incl. demo): c2rust, the oracle, small steps, tools, results and the live demo", "start": "success"},
+    "s4": {"description": "Outlook (~6 min): the North Star, the developer’s role, estimation, learning AI", "start": "north-star"},
+    "s5": {"description": "Questions (~4 min)", "start": "thanks"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

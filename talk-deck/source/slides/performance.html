@@ -1,0 +1,13 @@
+<section id="performance">
+<p class="eyebrow">Benchmark · desktop</p>
+<h2>Faster than the C original</h2>
+<p class="lede">It was 13 % slower, until profiling found two per-frame copies.</p>
+<div style="margin-top:40px">
+<div class="bar-row grow" style="--i:1"><p class="bar-label">Rust, before the fix</p><div class="bar before" style="width:980px"></div><p class="bar-value">12.5–13.0 G</p></div>
+<div class="bar-row grow" style="--i:2"><p class="bar-label">C, GCC 13 -O2</p><div class="bar c" style="width:796px"></div><p class="bar-value">9.6–11.1 G</p></div>
+<div class="bar-row grow" style="--i:3"><p class="bar-label"><b>Rust today</b></p><div class="bar now" style="width:508px"></div><p class="bar-value"><b>6.4–6.8 G</b></p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">CPU cycles (user space, perf stat) for -timedemo demo1, 5,026 tics, pinned to one core. Best of several runs. Lower is better.</p>
+<aside>The first wall-clock measurement said Rust was about 13 % slower. Profiling showed why: every frame allocated and zeroed a fresh 1 MB buffer, converted into it, repacked it, and the X11 layer copied it once more. C converts straight into the screen buffer. One PR (#502) removed both copies, and the frame hashes passing unchanged proved not one pixel changed. Caveat: this machine is noisy, so the ranges are best-of-several. Binary size is not a fair comparison (Rust links std statically).</aside>
+</section>

@@ -1,0 +1,7 @@
+<section id="code-quality">
+<p class="eyebrow">Code quality</p>
+<h3>The same function: c2rust output on Sep 5, and today</h3>
+<p class="code bad" style="margin-top:32px">// c2rust output<br>pub unsafe extern "C" fn P_Thrust(<br>&#160;&#160;&#160;&#160;mut player: *mut player_t,<br>&#160;&#160;&#160;&#160;mut angle: angle_t,<br>&#160;&#160;&#160;&#160;mut move_0: fixed_t,<br>) {<br>&#160;&#160;&#160;&#160;angle &gt;&gt;= ANGLETOFINESHIFT;<br>&#160;&#160;&#160;&#160;(*(*player).mo).momx += FixedMul(move_0, *finecosine.offset(angle as isize));<br>&#160;&#160;&#160;&#160;(*(*player).mo).momy += FixedMul(move_0, finesine[angle as usize]);<br>}</p>
+<p class="code good" style="margin-top:24px">// today<br>pub fn p_thrust(p_mobj: &amp;mut PMobjState, mo: MobjId, angle: Angle, amount: Fixed) {<br>&#160;&#160;&#160;&#160;let mo = p_mobj.mo_mut(mo);<br>&#160;&#160;&#160;&#160;mo.momx += amount * angle.cos();<br>&#160;&#160;&#160;&#160;mo.momy += amount * angle.sin();<br>}</p>
+<aside>Walk through it: raw pointers became a typed id (MobjId) into an arena; the function only gets the part of the state it needs (PMobjState), not the whole game; Angle and Fixed are their own types, so the angle knows its own sine and cosine and fixed-point multiplication is just *; no unsafe, no C ABI, Rust naming. Same behaviour: the oracle hashes are identical. Detail if asked: fixed-point multiplication rounds, so it is not associative; the rewrite of all 126 FixedMul calls kept the original grouping wherever it matters.</aside>
+</section>

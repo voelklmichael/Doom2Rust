@@ -1,0 +1,15 @@
+<section id="esp32">
+<p class="eyebrow">Benchmark · microcontroller</p>
+<h2>On the ESP32-S3: 2.9 → 29 fps</h2>
+<p class="lede">Same engine crate, compiled for Xtensa unchanged.</p>
+<table style="margin-top:48px;font-size:32px">
+<tr><th style="width:18%">fps</th><th>What changed</th></tr>
+<tr><td>2.9</td><td>First bring-up: the attract-mode demos run</td></tr>
+<tr><td>8.5</td><td>Skip building the 512 KB scaled frame</td></tr>
+<tr><td>10.7</td><td>Look things up once per column, not per pixel</td></tr>
+<tr><td>20</td><td>Own SPI + DMA display driver on the second core</td></tr>
+<tr><td>28</td><td>PSRAM at 80 MHz instead of 40</td></tr>
+<tr><td>29</td><td>A bigger data cache</td></tr>
+</table>
+<aside>DOOM’s game clock runs at 35 tics per second, so ~29 fps is close to the ceiling. Only one engine change was made for the chip: #[inline(never)] on five constructors, because the Xtensa linker ran out of literal range. The full commercial game does not fit; the shareware episode does.</aside>
+</section>

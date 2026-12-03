@@ -1,0 +1,12 @@
+<section id="fail-whole">
+<p class="eyebrow">Failed attempt #1 · Jan/Feb 2026</p>
+<h2>The whole repository at once</h2>
+<p class="lede">Too much context.</p>
+<div class="cards two">
+<div class="card rise" style="--i:1"><h3>What I tried</h3><p class="card-text">Give Codex the whole C codebase and ask for Rust. Then try again with every model available.</p></div>
+<div class="card rise" style="--i:2"><h3>What happened</h3><p class="card-text">Lots of stub functions, every shortcut it could find, way too many tokens. Nothing that held together.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="body rise" style="--i:3">At the time, small tools could already be rewritten in Rust this way. DOOM was just too big.</p>
+<aside>January and February 2026. I used Codex and tried every model it offered, and burned way too many tokens doing it. No model got the codebase as a whole to come out as working Rust. Instead the AI wrote lots of stub functions (stand-ins that compile but don’t do the real work) and took every shortcut it could. Nothing could tell it that was wrong: “it compiles” was the only check, and a stub compiles. To be fair, the same approach already worked for small tools back then: give the AI a small program, get a working Rust rewrite. It was the size and coupling of DOOM that broke it. Key message: 50,000 tightly coupled lines do not fit in anyone’s head, human or model. A better model alone did not fix that.</aside>
+</section>
